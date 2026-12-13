@@ -1,6 +1,5 @@
 import Groq from "groq-sdk"; 
 
-// Função para gerenciar a IA 
 export async function askGroq(messages)
 {
     if(!process.env.GROQ_API_KEY){

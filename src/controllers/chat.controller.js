@@ -1,5 +1,6 @@
 import { askGroq } from "../services/groq.service.js";
 import Memory from "../models/Memory.js";
+import { AppError } from "../utils/AppError.js";
 
 async function getOrCreateMemory(userId) {
   let memory = await Memory.findOne({ userId });
@@ -11,7 +12,7 @@ async function getOrCreateMemory(userId) {
 }
 
 export async function getHistory(req, res) {
-  const userId = req.userId;
+  const userId = req.user.id;
 
   const memory = await Memory.findOne({ userId });
   if (!memory) {
@@ -21,25 +22,18 @@ export async function getHistory(req, res) {
 }
 
 export async function chat(req, res) {
-  try {
     const { message, video, category } = req.body;
-    console.log("Recebido no servidor:", {
-      message,
-      category: video?.category,
-    });
+
     const userId = req.user.id || req.user._id;
 
     const categoriaFinal = category || video?.category;
 
-    console.log("Processando chat para Categoria:", categoriaFinal);
-
     if (!video || !video.category) {
-      console.error("Erro: O objeto video ou categoria pode estar ausente");
+      throw new AppError("Não há uma categoria selecionada",400);
     }
     if (!userId) {
-      return res.status(401).send({ message: "Usuario não identificado" });
+      throw new AppError("Usuário não identificado",401);
     }
-
     if (!message || !message.trim()) {
       throw new AppError("É necessario digitar uma mensagem", 400);
     }
@@ -84,21 +78,6 @@ export async function chat(req, res) {
     memory.markModified("recentMessages");
     await memory.save();
 
-    console.log("Memória salva com sucesso para o usuário:", memory.userId);
     return res.json({ answer: aiResponse });
-  } catch (error) {
-    if (error.response) {
-      console.error("Dados do Erro:", error.response.data);
-      console.error("Status do Erro:", error.response.status);
-      console.error("Headers do Erro:", error.response.headers);
-
-      const backendMessage =
-        error.response.data.message || error.response.data.error;
-      console.log("Mensagem real do Backend:", backendMessage);
-    } else if (error.request) {
-      console.error("Erro na Requisição (sem resposta):", error.request);
-    } else {
-      console.error("Erro de configuração:", error.message);
-    }
-  }
+  
 }
