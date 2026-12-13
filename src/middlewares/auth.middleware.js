@@ -1,46 +1,33 @@
 import jwt from "jsonwebtoken";
+import { AppError } from "../utils/AppError";
 
 export function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
-  console.log(
-    "Secret Usada:",
-    process.env.ACCESS_TOKEN_SECRET ? "OK" : "VAZIA",
-  );
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Token não fornecido" });
+  if (!authHeader) {
+    throw new AppError("Token não fornecido",401);
   }
 
   const parts = authHeader.split(" ");
 
   if (parts.length !== 2) {
-    return res.status(401).json({ message: "Erro no Formato do token" });
+    throw new AppError("Erro no Formato do token",401);
   }
 
   const [scheme, token] = parts;
 
   if (!/^Bearer$/i.test(scheme)) {
-    return res
-      .status(401)
-      .json({ message: "Token malformatado: esquema inválido" });
+    throw new AppError("Token malformatado: esquema inválido",401);
   }
 
-  const decoded = jwt.verify(
-    token,
-    process.env.ACCESS_TOKEN_SECRET,
-    (err, decoded) => {
-      if (err) {
-        console.error("Erro na verificação Jwt", err.name);
-
-        const message =
-          err.name === "TokenExpiredError"
-            ? "Token expirado"
-            : "Token inválido";
-        return res.status(401).json({ message });
-      }
-      req.user = decoded;
-      return next();
-    },
-  );
+try{
+  const decoded = jwt.verify(token,process.env.ACCESS_TOKEN_SECRET);
+  req.user = decoded;
+  return next()
+}catch(error){
+    if(error.name==="TokenExpiredError"){
+      throw new AppError("Token expirado",401);
+    }
+    throw new AppError("Token inválido",401);
+  }
 }
