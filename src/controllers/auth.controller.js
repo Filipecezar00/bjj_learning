@@ -26,31 +26,6 @@ const generateTokens = (user) => {
 
   return { accessToken, refreshToken };
 };
-export async function toggleFavorite(req, res) {
-    const { videoId} = req.body;
-    const userId = req.user.id
-
-    if (!videoId) {
-      throw new AppError("ID do vídeo ausente.",400);
-    }
-
-    const user = await User.findById(userId);
-    if (!user) {
-      throw new AppError("Usuário não encontrado.",404);
-    }
-
-    const isFavorite = user.favorites.includes(videoId);
-    const update = isFavorite
-      ? { $pull: { favorites: videoId } }
-      : { $addToSet: { favorites: videoId }};
-
-    const updatedUser = await User.findByIdAndUpdate(userId, update, {
-      returnDocument: "after",
-    });
-
-   return res.json({ favorites: updatedUser.favorites });
-  }
-
 export async function register(req, res) {
    const parsed = registerSchema.safeParse(req.body);
 
