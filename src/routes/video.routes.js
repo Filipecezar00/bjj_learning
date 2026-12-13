@@ -3,8 +3,8 @@ import {
   getVideos,
   getVideosByCategory,
 } from "../controllers/video.controller.js";
-import { authMiddleware } from "../middlawares/auth.middleware.js";
-import verificarAdmin from "../middlawares/admin.middleware.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import verificarAdmin from "../middlewares/admin.middleware.js";
 import {
   cadastrarVideo,
   deletarVideo,
