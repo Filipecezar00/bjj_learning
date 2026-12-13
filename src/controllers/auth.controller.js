@@ -8,7 +8,7 @@ import { AppError } from "../utils/AppError.js";
 const registerSchema = z.object({
   name: z.string().min(2, "Preencha pelo menos dois caracteres"),
   email: z.string().email("Formato de E-mail inválido"),
-  password: z.string.min(6,"Preencha pelo menos 6 caracteres"),
+  password: z.string("Preencha pelo menos 6 caracteres").min(6),
 });
 
 const generateTokens = (user) => {

@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/AppError.js";
 
 export function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
