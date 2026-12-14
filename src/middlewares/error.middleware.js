@@ -1,8 +1,12 @@
 export function errorMiddleware(err, req, res, next) {
-  console.error({
-    message: err.message,
-    stack: err.stack,
-  });
+  if(!err.isOperational){
+    console.error({
+      message:err.message,
+      stack:err.stack
+    })
+  }else{
+    console.warn(`[Erro Operacional] ${err.statusCode}:${err.message}`);
+  }
 
   if(res.headersSent){
     return next(err);

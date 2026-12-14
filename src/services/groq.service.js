@@ -1,16 +1,21 @@
 import Groq from "groq-sdk"; 
 import { AppError } from "../utils/AppError.js";
 
-const groq = new Groq({
-    apiKey: process.env.GROQ_API_KEY  
-}); 
+let groqClient = null;
+
+
 export async function askGroq(messages){
     if(!process.env.GROQ_API_KEY){
+        console.error("A chave da API não foi encontrada");
         throw new AppError("Configuração de IA não encontrada",404) 
     }
 
+    if(!groqClient){
+        groqClient = new Groq({apiKey:process.env.GROQ_API_KEY})
+    }
+
     try{
-     const completion = await groq.chat.completions.create({
+     const completion = await groqClient.chat.completions.create({
      model:"llama-3.1-8b-instant", 
      messages:messages,
      temperature:0.3,
