@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { transport } from "../config/mailer.js";
+import { AppError } from "../utils/AppError.js";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Preencha pelo menos dois caracteres"),
@@ -25,49 +26,12 @@ const generateTokens = (user) => {
 
   return { accessToken, refreshToken };
 };
-export async function toggleFavorite(req, res) {
-  try {
-    const { videoId, userId } = req.body;
-
-    if (!userId || !videoId) {
-      return res
-        .status(400)
-        .json({ message: "ID do usuário ou video ausente." });
-    }
-
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ message: "Usuário não encontrado" });
-    }
-
-    if (!user.favorites) user.favorites = [];
-
-    const isFavorite = user.favorites.includes(videoId);
-    const update = isFavorite
-      ? { $pull: { favorites: videoId } }
-      : { $addToSet: { favorites: videoId } };
-
-    const updatedUser = await User.findByIdAndUpdate(userId, update, {
-      returnDocument: "after",
-    });
-
-    console.log("Favoritos após o update:", updatedUser.favorites);
-
-    res.json({ favorites: updatedUser.favorites });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Erro ao Favoritar" });
-  }
-}
 export async function register(req, res) {
-  try {
-    const parsed = registerSchema.safeParse(req.body);
+   const parsed = registerSchema.safeParse(req.body);
 
     if (!parsed.success) {
-      throw new Error(
-        "Erro ao Enviar dados do registro, por favor tente novamente",
-        400,
-      );
+      const errorMessage = parsed.error.errors[0].message;
+      throw new AppError(errorMessage,400);
     }
 
     const { name, email, password } = parsed.data;
@@ -75,29 +39,17 @@ export async function register(req, res) {
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      throw new Error("Por favor cadastre um Email válido", 400);
+      throw new AppError("Este e-mail já está em uso", 400);
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const isPasswordCorrect = await bcrypt.compare(password, hashedPassword);
-
-    if (!isPasswordCorrect) {
-      return res.status(401).json({ message: "E-mail ou senha inválidos" });
-    }
-
-    const user = await User.create({
+     await User.create({
       name,
       email,
       password: hashedPassword,
     });
     res.status(201).json({ message: "Usuário criado com Sucesso" });
-  } catch (error) {
-    console.error("ERRO AO PERCORRER ROTA DE REGISTRO:", error);
-    return res
-      .status(400)
-      .json({ message: error.message || "Erro no registro" });
-  }
 }
 
 export async function refresh(req, res) {
@@ -122,38 +74,26 @@ export async function refresh(req, res) {
 }
 
 export async function login(req, res) {
-  try {
     const { email, password } = req.body;
-
-    const user = await User.findOne({ email });
 
     if (!process.env.ACCESS_TOKEN_SECRET || !process.env.REFRESH_TOKEN_SECRET) {
       console.error("ERRO: Variáveis de Ambiente não carregadas!");
-      return res.status(500).json({ message: "Erro Interno no Servidor" });
+      throw new AppError("Erro interno no Servidor",500);
     }
 
+    const user = await User.findOne({ email });
     if (!user) {
-      throw new Error("Credenciais Inválidas", 400);
+      throw new AppError("Credenciais Inválidas", 401);
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
-
     if (!isMatch) {
-      throw new Error("Credenciais Inválidas", 400);
+      throw new Error("Credenciais Inválidas", 401);
     }
 
-    const accessToken = jwt.sign(
-      { id: user._id },
-      process.env.ACCESS_TOKEN_SECRET,
-      { expiresIn: process.env.JWT_EXPIRATION || "1d" },
-    );
+    const {accessToken,refreshToken} = generateTokens(user);
 
-    const refreshToken = jwt.sign(
-      { id: user._id },
-      process.env.REFRESH_TOKEN_SECRET,
-      { expiresIn: process.env.REFRESH_JWT_EXPIRATION || "7d" },
-    );
-
+ 
     user.refreshToken = refreshToken;
     await user.save();
 
@@ -161,11 +101,7 @@ export async function login(req, res) {
       accessToken,
       refreshToken,
       user: { name: user.name, id: user._id, role: user.role },
-    });
-  } catch (e) {
-    console.error("Erro no JWT", e.message);
-    return res.status(500).json({ message: "Erro ao processar login" });
-  }
+    });  
 }
 
 export const forgotPassword = async (req, res) => {
