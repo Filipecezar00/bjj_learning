@@ -52,4 +52,49 @@ describe("Fluxo de Autenticação", () => {
     expect(res.statusCode).toEqual(400);
     expect(res.body.error).toBe("Este e-mail já está em uso.");
   });
+
+    it("Deve fazer login com sucesso e retornar tokens", async () => {
+    await request(app).post("/api/auth/register").send({
+      name: "Filipe Login",
+      email: "login@teste.com",
+      password: "senha123",
+    });
+
+    const res = await request(app).post("/api/auth/login").send({
+      email: "login@teste.com",
+      password: "senha123",
+    });
+
+    expect(res.statusCode).toEqual(200);
+    expect(res.body).toHaveProperty("accessToken");
+    expect(res.body).toHaveProperty("refreshToken");
+    expect(res.body.user.email).toBeUndefined(); 
+    expect(res.body.user.name).toBe("Filipe Login");
+  });
+
+  it("Não deve fazer login com senha incorreta (401)", async () => {
+    await request(app).post("/api/auth/register").send({
+      name: "Filipe Login",
+      email: "login@teste.com",
+      password: "senha123",
+    });
+
+    const res = await request(app).post("/api/auth/login").send({
+      email: "login@teste.com",
+      password: "senha_errada",
+    });
+
+    expect(res.statusCode).toEqual(401);
+    expect(res.body.error).toBe("Credenciais Inválidas");
+  });
+
+  it("Não deve fazer login com e-mail inexistente (401)", async () => {
+    const res = await request(app).post("/api/auth/login").send({
+      email: "naoexiste@teste.com",
+      password: "senha123",
+    });
+
+    expect(res.statusCode).toEqual(401);
+    expect(res.body.error).toBe("Credenciais Inválidas");
+  }); 
 });
