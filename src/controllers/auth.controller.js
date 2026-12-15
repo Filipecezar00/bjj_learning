@@ -88,7 +88,7 @@ export async function login(req, res) {
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      throw new Error("Credenciais Inválidas", 401);
+      throw new AppError("Credenciais Inválidas", 401);
     }
 
     const {accessToken,refreshToken} = generateTokens(user);

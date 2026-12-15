@@ -7,5 +7,5 @@ export default{
     globalTeardown:'<rootDir>/test/globalTeardown.js',
     maxWorkers:1,
     workerIdleMemoryLimit: "512MB",
-    cache:false
+    cache:false,
 };
