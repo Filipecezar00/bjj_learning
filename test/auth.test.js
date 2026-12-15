@@ -1,20 +1,10 @@
 import request from "supertest";
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import jwt from 'jsonwebtoken';
 import app from "../src/app.js";
 import User from "../src/models/User.js";
+import Video from "../src/models/Videos.js"
 
-let mongoServer;
-beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
-  const uri = mongoServer.getUri();
-  await mongoose.connect(uri);
-});
-
-afterAll(async () => {
-  await mongoose.disconnect();
-  await mongoServer.stop();
-});
 
 afterEach(async () => {
   await User.deleteMany({});

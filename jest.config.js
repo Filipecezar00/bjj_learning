@@ -3,7 +3,9 @@ export default{
     setupFiles:["dotenv/config"],
     testTimeout:30000,
 
-    maxWorkers:"50%",
+    globalSetup:'<rootDir>/test/globalSetup.js',
+    globalTeardown:'<rootDir>/test/globalTeardown.js',
+    maxWorkers:1,
     workerIdleMemoryLimit: "512MB",
     cache:false
 };
