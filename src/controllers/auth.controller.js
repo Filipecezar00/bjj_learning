@@ -39,7 +39,7 @@ export async function register(req, res) {
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      throw new AppError("Este e-mail já está em uso", 400);
+      throw new AppError("Este e-mail já está em uso.", 400);
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -49,7 +49,7 @@ export async function register(req, res) {
       email,
       password: hashedPassword,
     });
-    res.status(201).json({ message: "Usuário criado com Sucesso" });
+    res.status(201).json({ message: "Usuário criado com sucesso" });
 }
 
 export async function refresh(req, res) {
