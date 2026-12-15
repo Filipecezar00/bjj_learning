@@ -5,6 +5,16 @@ import app from "../src/app.js";
 import User from "../src/models/User.js";
 import Video from "../src/models/Videos.js";
 
+let mongoServer;
+
+beforeAll(async()=>{
+  await mongoose.connect(process.env.MONGO_URI_TEST);
+})
+
+afterAll(async ()=>{
+  await mongoose.disconnect();
+})
+
 afterEach(async () => {
   await User.deleteMany({});
   await Video.deleteMany({});
