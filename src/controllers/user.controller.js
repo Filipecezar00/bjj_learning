@@ -43,16 +43,12 @@ export const adicionarAoHistorico = async (req, res) => {
 
     await usuarioId.save();
 
-   return res.status(200).json({message:"Historico salvo com Sucesso"});
+   return res.status(200).json({message:"Histórico salvo com sucesso"});
 };
 
 export async function toggleFavorite(req, res) {
     const { videoId} = req.body;
     const userId = req.user.id
-
-    if (!videoId) {
-      throw new AppError("ID do vídeo ausente.",400);
-    }
 
     const user = await User.findById(userId);
     if (!user) {

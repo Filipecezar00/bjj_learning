@@ -5,6 +5,7 @@ import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth.routes.js"
 import chatRoutes from "./routes/chat.routes.js";
 import videoRoutes from "./routes/video.routes.js"
+import userRoutes from "./routes/user.routes.js"
 import {errorMiddleware} from "./middlewares/error.middleware.js";
 
 const app = express();
@@ -25,6 +26,7 @@ const limiter = rateLimit(
 app.use(limiter);
 
 
+app.use("/api/users",userRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/auth",authRoutes);
 app.use("/api/videos",videoRoutes)

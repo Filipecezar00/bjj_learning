@@ -24,18 +24,15 @@ export async function getHistory(req, res) {
 export async function chat(req, res) {
     const { message, video, category } = req.body;
 
-    const userId = req.user.id || req.user._id;
+    const userId = req.user?.id || req.user._id;
 
     const categoriaFinal = category || video?.category;
 
-    if (!video || !video.category) {
+    if (!categoriaFinal) {
       throw new AppError("Não há uma categoria selecionada",400);
     }
     if (!userId) {
       throw new AppError("Usuário não identificado",401);
-    }
-    if (!message || !message.trim()) {
-      throw new AppError("É necessario digitar uma mensagem", 400);
     }
 
     let memory = await getOrCreateMemory(userId);

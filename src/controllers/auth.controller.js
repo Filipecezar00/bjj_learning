@@ -1,15 +1,9 @@
 import User from "../models/User.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { z } from "zod";
 import { transport } from "../config/mailer.js";
 import { AppError } from "../utils/AppError.js";
 
-const registerSchema = z.object({
-  name: z.string().min(2, "Preencha pelo menos dois caracteres"),
-  email: z.string().email("Formato de E-mail inválido"),
-  password: z.string("Preencha pelo menos 6 caracteres").min(6),
-});
 
 const generateTokens = (user) => {
   const accessToken = jwt.sign(
@@ -27,14 +21,8 @@ const generateTokens = (user) => {
   return { accessToken, refreshToken };
 };
 export async function register(req, res) {
-   const parsed = registerSchema.safeParse(req.body);
 
-    if (!parsed.success) {
-      const errorMessage = parsed.error.errors[0].message;
-      throw new AppError(errorMessage,400);
-    }
-
-    const { name, email, password } = parsed.data;
+    const { name, email, password } = req.body;
 
     const existingUser = await User.findOne({ email });
 
