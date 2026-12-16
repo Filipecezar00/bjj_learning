@@ -60,7 +60,7 @@ export async function refresh(req, res) {
   const user = await User.findOne({ refreshToken });
   if (!user) return res.status(403).json("Refresh Token inválido");
 
-  jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, decoded) => {
+  jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err) => {
     if (err) return res.status(403).json("Refresh Token expirado");
 
     const newAccessToken = jwt.sign(
@@ -135,7 +135,7 @@ export const forgotPassword = async (req, res) => {
     });
 
     res.status(200).json({ message: "E-mail enviado com sucesso!" });
-  } catch (error) {
+  } catch{
     res.status(500).json({ message: "Erro ao Processar solicitação" });
   }
 };

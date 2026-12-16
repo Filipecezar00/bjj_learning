@@ -7,7 +7,10 @@
     "test": "NODE_OPTIONS='--experimental-vm-modules --max-old-space-size=1024' node node_modules/jest/bin/jest.js",
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "seed": "node src/seeds/seed.js"
+    "seed": "node src/seeds/seed.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\""
   },
   "repository": {
     "type": "git",
@@ -22,19 +25,25 @@
   "homepage": "https://github.com/Filipecezar00/bjj_learning#readme",
   "description": "",
   "dependencies": {
+    "@eslint/js": "^10.0.1",
     "@google/generative-ai": "^0.24.1",
     "axios": "^1.13.6",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.2.4",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
     "express": "^5.3.0",
     "express-rate-limit": "^8.2.1",
+    "globals": "^17.15.0",
     "groq-sdk": "^0.37.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.1.0",
     "mongoose": "^9.2.1",
     "nodemailer": "^8.0.4",
+    "prettier": "^3.10.3",
     "zod": "^4.3.6"
   },
   "devDependencies": {

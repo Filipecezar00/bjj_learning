@@ -55,7 +55,7 @@ const seedVideos = async () => {
 
     await Video.deleteMany({});
 
-    const result = await Video.insertMany(videos);
+    await Video.insertMany(videos);
   } catch (error) {
     console.error("Erro ao executar a inserção com seed: " + error);
   } finally {
