@@ -13,12 +13,14 @@ export function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading,setLoading] = useState(false);
 
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
     const payload =
@@ -27,6 +29,13 @@ export function Login() {
     try {
       const response = await api.post(endpoint, payload);
 
+      if(mode === "signup"){
+        toast.success("Conta criada com sucesso!"); 
+        setMode("login");
+        setPassword("");
+        return;
+      }
+
       const { accessToken, refreshToken, user } = response.data;
 
       localStorage.setItem("token", accessToken);
@@ -34,25 +43,27 @@ export function Login() {
       localStorage.setItem("user", JSON.stringify(user));
 
       if (user?.name) localStorage.setItem("userName", user.name);
-
-      if (mode === "signup") {
-        toast.success("Conta criada com Sucesso!");
-        setMode("login");
-      } else {
-        toast.success("Bem vindo de Volta, Guerreiro!");
-        navigate("/home");
-      }
-    } catch{
+      let name_user = user?.name ? user?.name : "Guerreiro"
+      
+      toast.success(`Bem vindo de volta ${name_user}`);
+      navigate("/home");
+    } catch(err){
       const mensagemDeErro =
-        error.response?.data?.message || "E-mail ou Senha inválidos";
+        err.response?.data?.error || err.response?.data?.message || "E-mail ou senha inválidos";
       toast.error(mensagemDeErro);
       setError(mensagemDeErro);
+    }finally{
+      setLoading(false);
     }
   };
 
   return (
     <div className="login-container">
       <h2>BEM VINDO AO BJJ LEARNING</h2>
+      {error && <p className="error-msg">
+      {error}  
+      </p>
+      }
       <form onSubmit={handleSubmit} className="error-msg">
         <h2 style={{ color: "#ffffff" }}>
           {mode === "login"
@@ -106,7 +117,7 @@ export function Login() {
           )}
         </div>
 
-        <button type="submit">
+        <button type="submit" disabled={loading}>
           {mode === "login"
             ? "Entrar"
             : mode === "signup"
