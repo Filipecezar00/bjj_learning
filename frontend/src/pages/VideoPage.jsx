@@ -48,9 +48,8 @@ export default function VideoPage({
         return toast.error("Você precisa estar logado para favoritar");
       }
 
-      const response = await api.post("/users/favorite", {
+      const response = await api.post("/users/favorites", {
         videoId,
-        userId,
       });
 
       storedUser.favorites = response.data.favorites;
@@ -73,7 +72,7 @@ export default function VideoPage({
           video._id,
         );
         try {
-          const response = await api.post(`/videos/history/${video._id}`);
+          const response = await api.post(`/users/history/${video._id}`);
           console.log("DEBUG: Resposta do Servidor:", response.data);
         } catch (error) {
           console.error(

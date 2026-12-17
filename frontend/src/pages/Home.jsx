@@ -28,11 +28,7 @@ export function Home() {
   useEffect(() => {
     async function carregarHistorico() {
       try {
-        console.log(
-          "Tentando buscar perfil em: ",
-          api.defaults.baseURL + "/videos/profile",
-        );
-        const response = await api.get("/videos/profile");
+        const response = await api.get("/users/profile");
 
         if (response.data?.history) {
           setRecentVideos(response.data.history);
@@ -47,7 +43,7 @@ export function Home() {
   useEffect(() => {
     async function fetchVideosAndCategories() {
       try {
-        const response = await api.get("/videos");
+        const response = await api.get("/users");
         setVideos(response.data);
 
         const uniqueCategories = [
