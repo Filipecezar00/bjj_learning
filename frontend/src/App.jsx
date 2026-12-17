@@ -14,7 +14,16 @@ import ResetPassword from "./pages/ResetPassword";
 
 function PrivateRoute({ children }) {
   const token = localStorage.getItem("token");
-  return token ? children : <Navigate to="/login" />;
+  const isAuth = token && token !== "undefined" && token !== "null"; 
+  return isAuth ? children : <Navigate to="/login" replace/>;
+}
+
+function AdminRoute({children}){
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user")||"null");
+  if(!token || token === "undefined") return <Navigate to="/home" replace/>;
+  if(user?.role !== "admin") return <Navigate to="/home" replace />;
+  return children;
 }
 
 function App() {
@@ -22,7 +31,9 @@ function App() {
     <Router>
       <Toaster />
       <Routes>
-        <Route path="/" element={<Login />}></Route>
+        <Route path="/" 
+         element={<Navigate to={localStorage.getItem("token") ? "/home" : "/login"} replace/>}
+        ></Route>
         <Route path="/login" element={<Login />}></Route>
         <Route
           path="/home"
