@@ -1,6 +1,5 @@
-import api from "../services/api";
 import axios from "axios"
- axios.create({
+const api = axios.create({
   baseURL: "https://bjj-learning.onrender.com",
 });
 
@@ -8,19 +7,13 @@ api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
 
-    if (token && token !== "") {
+  if(token){
       config.headers.Authorization = `Bearer ${token}`;
-      console.log("Token anexado a requisição: ", config.url);
-    } else {
-      console.warn(
-        "AVISO: Nenhum token encontrado para essa requisição:",
-        config.url,
-      );
     }
     return config;
   },
   (error) => {
-    return Promise.reject(error);
+    Promise.reject(error);
   },
 );
 
@@ -28,29 +21,33 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const isAuthRoute = originalRequest?.url?.includes("/auth/");
+    const shouldRefresh = error.response?.status === 401 && !originalRequest._retry && !isAuthRoute  
 
-    if (error.response.status === 401 && !originalRequest._retry) {
+    if(shouldRefresh){
       originalRequest._retry = true;
-    }
-    try {
-      const refreshToken = localStorage.getItem("refreshToken");
+      try{
+        const refreshToken = localStorage.getItem("refreshToken");
+        if(!refreshToken) throw new Error("Sem refresh token");
 
-      const res = await axios.post("https://bjj-learning.onrender.com/api/refresh", {
-        refreshToken,
-      });
+        const res = await axios.post(
+          `https://bjj-learning.onrender.com/api/auth/refresh`,
+          {refreshToken}
+        );
+        const {accessToken} = res.data;
+        localStorage.setItem("token",accessToken); 
+        api.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
 
-      if (res.status === 200) {
-        const { accessToken } = res.data;
-        localStorage.setItem("token", accessToken);
-
-        api.defaults.headers.common["Authorization"] = `Bearer ${accessToken}`;
         return api(originalRequest);
+      }catch(refreshError){
+        localStorage.clear();
+        if(window.location.pathname!=="/login"){
+          window.location.href = "/login";
+        }
+        return Promise.reject(refreshError);
       }
-    } catch (refreshError) {
-      localStorage.clear();
-      window.location.href = "/login";
-      return Promise.reject(refreshError);
     }
+
     return Promise.reject(error);
   },
 );
