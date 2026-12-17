@@ -16,7 +16,7 @@ export default function VideoPage({
   onBack,
 }) {
   const chatEndRef = useRef(null);
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
+  const [user] = useState(JSON.parse(localStorage.getItem("user")));
   const [isFavoriting, setIsFavoriting] = useState(false);
 
   useEffect(() => {

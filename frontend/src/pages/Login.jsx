@@ -42,7 +42,7 @@ export function Login() {
         toast.success("Bem vindo de Volta, Guerreiro!");
         navigate("/home");
       }
-    } catch (err) {
+    } catch{
       const mensagemDeErro =
         error.response?.data?.message || "E-mail ou Senha inválidos";
       toast.error(mensagemDeErro);
