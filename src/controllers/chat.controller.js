@@ -40,7 +40,7 @@ export async function chat(req, res) {
     const userMsg = {
       role: "user",
       content: message,
-      category: categoriaFinal || "Geral",
+      category: categoriaFinal || null,
     };
 
     memory.recentMessages.push(userMsg);
@@ -67,7 +67,7 @@ export async function chat(req, res) {
     const assistantMsg = {
       role: "assistant",
       content: aiResponse,
-      category: categoriaFinal || "Geral",
+      category: categoriaFinal || null,
     };
 
     memory.recentMessages.push(assistantMsg);

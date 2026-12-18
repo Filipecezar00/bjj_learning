@@ -89,13 +89,14 @@ export function Home() {
   };
 
   async function enviarPergunta() {
-    if (!question.trim()) return;
+    if (!selectedVideo || !question.trim()) return;
+    const categoria = selectedVideo.category || selectedCategory;
     setLoading(true);
 
     const contextoPrompt = `
-      Você é um mestre de Jiu-jitsu faixa Preta especializado em ${selectedVideo.category},
+      Você é um mestre de Jiu-jitsu faixa Preta especializado em ${categoria},
       O aluno está assistindo ao vídeo : "${selectedVideo.title}".
-      Resumo da técnica: ${selectedVideo.summary}.
+      Resumo da técnica: ${selectedVideo.summary || "não informado"}.
 
       Responda á duvida do aluno de forma técnica, motivadora e focada com detalhes extremos dessa categoria
       Dúvida do aluno: ${question}
@@ -104,7 +105,7 @@ export function Home() {
     try {
       const response = await api.post("/chat", {
         message: contextoPrompt,
-        category: selectedCategory,
+        category: categoria,
         videoUrl: selectedVideo,
       });
 
