@@ -16,8 +16,13 @@ export default function VideoPage({
   onBack,
 }) {
   const chatEndRef = useRef(null);
-  const [user] = useState(JSON.parse(localStorage.getItem("user")));
   const [isFavoriting, setIsFavoriting] = useState(false);
+  const [favorites,setFavorites] = useState(()=>{
+    const stored = JSON.parse(localStorage.getItem("user")||"null");
+    return stored?.favorites || [];
+  });
+  
+  const isFavorite = favorites.some((fav)=>String(fav) === String(video._id));
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -31,17 +36,13 @@ export default function VideoPage({
     return `https://www.youtube.com/embed/${videoId}`;
   };
 
-  const isFavorite = user?.favorites?.some(
-    (fav) => fav.toString() === video._id,
-  );
 
-  async function handleFavorite(videoId) {
+  async function handleFavorite() {
     if (isFavoriting) return;
-
     setIsFavoriting(true);
 
     try {
-      const storedUser = JSON.parse(localStorage.getItem("user"));
+      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
       const userId = storedUser?.id || storedUser?._id;
 
       if (!userId) {
@@ -49,16 +50,19 @@ export default function VideoPage({
       }
 
       const response = await api.post("/users/favorites", {
-        videoId,
+        videoId:video._id,
       });
 
-      storedUser.favorites = response.data.favorites;
-      localStorage.setItem("user", JSON.stringify(storedUser));
+      const updatedFavorites = response.data.favorites;
+      setFavorites(updatedFavorites);
 
+      if(storedUser){
+      storedUser.favorites = updatedFavorites
+      localStorage.setItem("user", JSON.stringify(storedUser));
+      }
       toast.success("Favoritos atualizados!");
     } catch (error) {
-      console.error("ERRO AO FAVORITAR: ", error);
-      toast.error("Erro interno do Servidor");
+      toast.error(error.response?.data?.error||"Erro ao favoritar");
     } finally {
       setIsFavoriting(false);
     }
@@ -67,21 +71,11 @@ export default function VideoPage({
   useEffect(() => {
     const registrarHistorico = async () => {
       if (video?._id) {
-        console.log(
-          "DEBUG: Tentando enviar para o histórico o vídeo ID:",
-          video._id,
-        );
         try {
-          const response = await api.post(`/users/history/${video._id}`);
-          console.log("DEBUG: Resposta do Servidor:", response.data);
+          await api.post(`/users/history/${video._id}`);
         } catch (error) {
-          console.error(
-            "DEBUG: Erro na requisição de Historico",
-            error.response?.data || error.message,
-          );
-        }
-      } else {
-        console.log("DEBUG:video._id ainda não está disponivel");
+          toast.error("Erro ao registrar historico: ", error.response?.data.error)
+        } 
       }
     };
     registrarHistorico();
@@ -111,7 +105,7 @@ export default function VideoPage({
       )}
       Favoritar Vídeo
       <Heart
-        onClick={() => handleFavorite(video._id)}
+        onClick={() => handleFavorite}
         size={24}
         fill={isFavorite ? "red" : "none"}
         color={isFavorite ? "red" : "white"}
