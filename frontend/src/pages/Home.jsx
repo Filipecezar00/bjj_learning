@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
 import CategoryCard from "../components/CategoryCard";
-import VideoCard from "../components/VideoCard";
 import VideoPage from "./VideoPage";
 import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
-import { DoorOpen, Scroll } from "lucide-react";
+import { DoorOpen } from "lucide-react";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
 
@@ -63,7 +62,6 @@ export function Home() {
   }, []);
 
   const handleVideoSelect = (videoObject) => {
-    console.log("Video Selecionado:", videoObject);
     setSelectedVideo(videoObject);
   };
 
@@ -115,13 +113,13 @@ export function Home() {
         const userMsg = {
           role: "user",
           content: question,
-          category: selectedCategory,
+          category: categoria,
         };
 
         const aiMsg = {
           role: "assistant",
           content: data.answer,
-          category: selectedCategory,
+          category: categoria,
         };
 
         setChatHistory((prev) => [...prev, userMsg, aiMsg]);
@@ -129,7 +127,7 @@ export function Home() {
       }
       setQuestion("");
     } catch (error) {
-      console.error("Erro interno: " + error);
+      toast.error(error.response?.data?.error || "Erro ao falar com o treinador")
     } finally {
       setLoading(false);
     }
@@ -150,10 +148,9 @@ export function Home() {
       return;
     }
   };
-  console.log(chatHistory);
   if (selectedVideo) {
     const historicoFiltrado = chatHistory.filter(
-      (msg) => msg.category === selectedCategory,
+      (msg) => msg.category === (selectedVideo.category || selectedCategory),
     );
 
     return (
@@ -169,7 +166,6 @@ export function Home() {
       ></VideoPage>
     );
   }
-  console.log("RENDERIZANDO HOME. VIDEOS RECENTES:", recentVideos.length);
   return (
     <Layout>
       {recentVideos.length > 0 && (
