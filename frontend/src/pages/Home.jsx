@@ -141,11 +141,12 @@ export function Home() {
       localStorage.removeItem("token");
       localStorage.removeItem("userName");
       localStorage.removeItem("refreshToken");
+      localStorage.removeItem("user");
       delete api.defaults.headers.common["Authorization"];
 
       navigate("/login", { replace: true });
     } else {
-      return false;
+      return;
     }
   };
   console.log(chatHistory);
