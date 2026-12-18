@@ -12,7 +12,7 @@ export const obterPerfil = async (req, res) => {
       .populate({
         path: "history",
         options: { limit: 10 },
-      })
+      }).populate("favorites")
       .select("-password");
 
     if (!usuario) {

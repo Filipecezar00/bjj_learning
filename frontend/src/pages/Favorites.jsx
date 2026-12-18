@@ -26,28 +26,10 @@ export function Favorites() {
   useEffect(() => {
     async function loadFavorites() {
       try {
-        const storedUser = JSON.parse(localStorage.getItem("user"));
-        const favoriteIds = (storedUser?.favorites || []).map((id) =>
-          String(id).trim(),
-        );
-
-        console.log("IDs que vou procurar:", favoriteIds);
-
-        const response = await api.get("/videos");
-        const todosOsVideos = response.data;
-
-        console.log("Todos os Vídeos da Api: ", response.data);
-
-        const filtered = todosOsVideos.filter((video) => {
-          const videoIdNoBanco = String(video._id).trim();
-
-          return favoriteIds.includes(videoIdNoBanco);
-        });
-
-        console.log("Vídeos que passaram no filtro:", filtered);
-        setFavoriteVideos(filtered);
-      } catch (error) {
-        console.error("ERRO AO CARREGAR FAVORITOS: ", error);
+        const response = await api.get("/users/profile");
+        setFavoriteVideos(response.data.favorites || []);
+      } catch (err) {
+        toast.error(err.response?.data?.error || "Erro ao carregar favoritos");
       }
     }
     loadFavorites();
