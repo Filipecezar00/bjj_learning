@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { DoorOpen } from "lucide-react";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
+import { getEmbedUrl } from "../utils/youtube.js"; 
 
 export function Home() {
   const navigate = useNavigate();
@@ -63,27 +64,6 @@ export function Home() {
 
   const handleVideoSelect = (videoObject) => {
     setSelectedVideo(videoObject);
-  };
-
-  const getEmbedUrl = (url) => {
-    if (!url) return "";
-    try {
-      let videoId = "";
-
-      if (url.includes("v=")) {
-        videoId = url.split("v=")[1].split("&")[0];
-      } else if (url.includes("youtu.be/")) {
-        videoId = url.split("youtu.be/")[1].split("?")[0];
-      } else if (url.includes("embed/")) {
-        return url;
-      } else {
-        videoId = url.split("/").pop();
-      }
-      return `https://www.youtube.com/embed/${videoId}`;
-    } catch (error) {
-      console.error("Erro ao formatar URL do vídeo:", error);
-      return "";
-    }
   };
 
   async function enviarPergunta() {

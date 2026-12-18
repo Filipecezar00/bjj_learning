@@ -1,26 +1,17 @@
 import { useState, useEffect } from "react";
 import api from "../services/api";
 import Layout from "../components/Layout";
-import VideoCard from "../components/VideoCard";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, BookMarked } from "lucide-react";
+import toast from "react-hot-toast";
+import { getEmbedUrl } from "../utils/youtube";
 
 export function Favorites() {
   const [favoriteVideos, setFavoriteVideos] = useState([]);
   const navigate = useNavigate();
 
-  const getEmbedUrl = (url) => {
-    if (!url) return "";
-
-    if (url.includes("watch?v=")) {
-      const id = url.split("v=")[1].split("&")[0];
-      return `https://www.youtube.com/embed/${id}`;
-    }
-    if (url.includes("youtu.be/")) {
-      const id = url.split("youtu.be/")[1].split("?")[0];
-      return `https://www.youtube.com/embed/${id}`;
-    }
-    return url;
+  const organiza_url = (url) => {
+   getEmbedUrl(url);
   };
 
   useEffect(() => {

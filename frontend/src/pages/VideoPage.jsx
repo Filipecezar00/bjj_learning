@@ -3,6 +3,7 @@ import ChatMessage from "../components/ChatMessage";
 import { Heart } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
+import {getEmbedUrl} from "../../src/utils/youtube.js"
 import { useState } from "react";
 
 export default function VideoPage({
@@ -27,14 +28,6 @@ export default function VideoPage({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, loading]);
-
-  const getEmbedUrl = (url) => {
-    if (!url) return "";
-    const videoId = url.includes("v=")
-      ? url.split("v=")[1].split("&")[0]
-      : url.split("/").pop();
-    return `https://www.youtube.com/embed/${videoId}`;
-  };
 
 
   async function handleFavorite() {
