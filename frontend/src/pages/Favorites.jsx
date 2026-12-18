@@ -10,10 +10,6 @@ export function Favorites() {
   const [favoriteVideos, setFavoriteVideos] = useState([]);
   const navigate = useNavigate();
 
-  const organiza_url = (url) => {
-   getEmbedUrl(url);
-  };
-
   useEffect(() => {
     async function loadFavorites() {
       try {
