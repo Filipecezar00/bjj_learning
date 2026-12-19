@@ -10,9 +10,14 @@ import {errorMiddleware} from "./middlewares/error.middleware.js";
 
 const app = express();
 
+const allowedOrigins = [
+    "https://bjj-learning.vercel.app",
+    process.env.FRONTEND_URL,
+].filter(Boolean);
+
 app.set("trust proxy",1);
 app.use(helmet({crossOriginResourcePolicy:{policy:"cross-origin"}}));
-app.use(cors({origin:"https://bjj-learning.vercel.app",credentials:true}));
+app.use(cors({origin:allowedOrigins,credentials:true,methods:["GET","POST","PUT","DELETE","OPTIONS"],allowedHeaders:["Content-Type","Authorization"]}));
 app.use(express.json());
 
 const limiter = rateLimit(

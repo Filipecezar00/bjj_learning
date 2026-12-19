@@ -1,6 +1,10 @@
 import axios from "axios"
+
+const rawBaseUrl = import.meta.env.VITE_API_URL || "https://bjj-learning.onrender.com";
+const API_URL = `${rawBaseUrl.replace(/\/+$/,"")}/api`;
+
 const api = axios.create({
-  baseURL: "https://bjj-learning.onrender.com/api",
+  baseURL: API_URL
 });
 
 api.interceptors.request.use(
@@ -13,7 +17,7 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
-    Promise.reject(error);
+   return Promise.reject(error);
   },
 );
 
