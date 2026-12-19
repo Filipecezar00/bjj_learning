@@ -165,7 +165,7 @@ export function AdminDashboard() {
                     <option value="Defesa">Defesa</option>
                     <option value="Queda">Queda</option>
                     <option value="Drill">Drill</option>
-                    <option value="Rapagem">Raspagem</option>
+                    <option value="Raspagem">Raspagem</option>
                   </select>
                 </div>
 
