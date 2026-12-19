@@ -35,7 +35,7 @@ api.interceptors.response.use(
         if(!refreshToken) throw new Error("Sem refresh token");
 
         const res = await axios.post(
-          `https://bjj-learning.onrender.com/api/auth/refresh`,
+          `${API_URL}/auth/refresh`,
           {refreshToken}
         );
         const {accessToken} = res.data;
