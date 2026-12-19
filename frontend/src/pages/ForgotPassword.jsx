@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
+import "./ForgotPassword.css";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -27,56 +28,42 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div
-      className="auth-container"
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        flexDirection: "column",
-        alignItems: "center",
-      }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          flexDirection: "column",
-          alignItems: "center",
-          gap:"8px"
-        }}
-      >
-        <h1 style={{ textAlign: "center" }}>Recuperar Senha</h1>
-        <p style={{ textAlign: "center" }}>
+    <div className="auth-container">
+      <form className="auth-card" onSubmit={handleSubmit}>
+        <h1 className="auth-title">Recuperar Senha</h1>
+        <p className="auth-subtitle">
           Digite seu e-mail para receber o link de redefinição.
         </p>
-        <label htmlFor="forgot-email" style={{display:"none"}}>
+        <label htmlFor="forgot-email" className="sr-only">
           Email
         </label>
         <input
           id="forgot-email"
+          className="auth-input"
           type="email"
           placeholder="Seu e-mail"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          style={{ padding: "10px", width: "50%",minWidth:"220px" }}
         />
-        <button type="submit" disabled={loading} style={{ margin: "10px" }}>
+        <button
+          type="submit"
+          className="auth-submit-btn"
+          disabled={loading}
+        >
           {loading ? "Enviando..." : "Enviar Link"}
         </button>
         <div aria-live="polite">
-          {message && <p className="status-message">{message}</p>}
+          {message && (
+            <p className="status-message status-message--success">{message}</p>
+          )}
           {error && (
-            <p className="status-message" style={{color:"#d32f2f"}}>
-              {error}
-            </p>
+            <p className="status-message status-message--error">{error}</p>
           )}
         </div>
-        <Link to="/login" style={{fontSize:"12px",color:"#ccc"}}>
+        <Link to="/login" className="auth-back-link">
           Voltar para o login
         </Link>
-        {message && <p className="status-message">{message}</p>}
       </form>
     </div>
   );
