@@ -3,6 +3,8 @@ import api from "../services/api";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash } from "lucide-react";
+import Layout from "../components/Layout";
+import "./Admin.css";
 
 const EMPTY_VIDEO = {
   title:"",
@@ -79,139 +81,193 @@ export function AdminDashboard() {
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        flexDirection: "column",
-        flexWrap: "wrap",
-      }}
-    >
-      <h1>Gestão de Vídeos - Plataforma BJJ Learning</h1>
-      <form
-        onSubmit={enviarFormulario}
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          flexDirection: "column",
-          gap: "0.5em",
-        }}
-      >
-        <label htmlFor="title">Titulo:</label>
-        <input
-          id="title"
-          type="text"
-          name="title"
-          value={videoData.title}
-          onChange={handleChange}
-          required
-        />
-        <label htmlFor="url">Url do video:</label>
-        <input
-          id="url"
-          type="url"
-          value={videoData.url}
-          onChange={handleChange}
-          name="url"
-          required
-        />
-
-        <label htmlFor="category">Categoria:</label>
-
-        <select
-          id="category"
-          name="category"
-          value={videoData.category}
-          onChange={handleChange}
-          required
-        >
-          <option value="">Selecione...</option>
-          <option value="Finalização">Finalização</option>
-          <option value="Passagem">Passagem</option>
-          <option value="Guarda">Guarda</option>
-          <option value="Defesa">Defesa</option>
-          <option value="Queda">Queda</option>
-          <option value="Drill">Drill</option>
-          <option value="Rapagem">Raspagem</option>
-        </select>
-        <label htmlFor="level">Nível:</label>
-        <select name="level" id="level" value={videoData.level} onChange={handleChange}>
-          <option value="Iniciante">Iniciante</option>
-          <option value="Intermediario">Intermediario</option>
-          <option value="Avançado">Avançado</option>
-        </select>
-
-        <label htmlFor="summary">Resumo técnico:</label>
-        <textarea
-          id="summary"
-          name="summary"
-          value={videoData.summary}
-          onChange={handleChange}
-        ></textarea>
-
-        <label htmlFor="applyTips">Dicas:</label>
-        <input
-          id="applyTips"
-          type="text"
-          name="applyTips"
-          value={videoData.applyTips}
-          onChange={handleChange}
-        />
-
-        <button type="submit" disabled={loading} style={{ margin: "10px" }}>
-          {loading ? "Cadastrando..." : "Cadastrar Video"}
-        </button>
-      </form>
-      <button
-        onClick={() => navigate("/home")}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          background: "none",
-          border: "none",
-          color: "#aaa",
-          cursor: "pointer",
-          marginBottom: "20px",
-          fontSize: "1rem",
-        }}
-        type="button"
-      >
-        <ArrowLeft size={20} /> Voltar para a Vitrine
-      </button>
-      <h2>Gerenciar Vídeos Cadastrados</h2>
-      {loadingVideos ? (
-        <p>Carregando vídeos...</p>
-      ):videos.length===0?(
-        <p>Nenhum vídeo cadastrado ainda.</p>
-      ):(
-    <div className="admin-video-list">
-        {videos.map((video) => (
-          <div
-            key={video._id}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems:"center",
-              padding: "10px",
-              borderBottom: "1px solid #ccc",
-              minWidth:"320px"
-            }}
+    <Layout>
+      <div className="admin-page">
+        <div className="admin-topbar">
+          <button
+            className="admin-back-btn"
+            onClick={() => navigate("/home")}
+            type="button"
           >
-            <span>{video.title}</span>
-            <button
-              onClick={() => handleDeletar(video._id)}
-              style={{ color: "red",cursor:"pointer"}}
-              aria-label={`Deletar ${video.title}`}
-            >
-              <Trash />
-            </button>
+            <ArrowLeft size={18} /> Voltar para a Vitrine
+          </button>
+        </div>
+
+        <header className="admin-header">
+          <div>
+            <h1 className="admin-title">
+              Gestão de Vídeos - Plataforma BJJ Learning
+            </h1>
+            <p className="admin-subtitle">
+              Cadastre novas técnicas e gerencie o catálogo de estudos.
+            </p>
           </div>
-        ))}
+          {!loadingVideos && (
+            <span className="admin-count">
+              {videos.length} {videos.length === 1 ? "vídeo" : "vídeos"}
+            </span>
+          )}
+        </header>
+
+        <div className="admin-grid">
+          <section className="admin-form-card">
+            <h2 className="admin-card-title">Cadastrar Novo Vídeo</h2>
+            <form className="admin-form" onSubmit={enviarFormulario}>
+              <div className="admin-field">
+                <label className="admin-label" htmlFor="title">
+                  Título
+                </label>
+                <input
+                  id="title"
+                  className="admin-input"
+                  type="text"
+                  name="title"
+                  placeholder="Ex.: Passagem toreando passo a passo"
+                  value={videoData.title}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="admin-field">
+                <label className="admin-label" htmlFor="url">
+                  URL do vídeo
+                </label>
+                <input
+                  id="url"
+                  className="admin-input"
+                  type="url"
+                  name="url"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  value={videoData.url}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className="admin-field-row">
+                <div className="admin-field">
+                  <label className="admin-label" htmlFor="category">
+                    Categoria
+                  </label>
+                  <select
+                    id="category"
+                    className="admin-select"
+                    name="category"
+                    value={videoData.category}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Selecione...</option>
+                    <option value="Finalização">Finalização</option>
+                    <option value="Passagem">Passagem</option>
+                    <option value="Guarda">Guarda</option>
+                    <option value="Defesa">Defesa</option>
+                    <option value="Queda">Queda</option>
+                    <option value="Drill">Drill</option>
+                    <option value="Rapagem">Raspagem</option>
+                  </select>
+                </div>
+
+                <div className="admin-field">
+                  <label className="admin-label" htmlFor="level">
+                    Nível
+                  </label>
+                  <select
+                    id="level"
+                    className="admin-select"
+                    name="level"
+                    value={videoData.level}
+                    onChange={handleChange}
+                  >
+                    <option value="Iniciante">Iniciante</option>
+                    <option value="Intermediario">Intermediario</option>
+                    <option value="Avançado">Avançado</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="admin-field">
+                <label className="admin-label" htmlFor="summary">
+                  Resumo técnico
+                </label>
+                <textarea
+                  id="summary"
+                  className="admin-textarea"
+                  name="summary"
+                  placeholder="Descreva os conceitos principais da posição..."
+                  value={videoData.summary}
+                  onChange={handleChange}
+                ></textarea>
+              </div>
+
+              <div className="admin-field">
+                <label className="admin-label" htmlFor="applyTips">
+                  Dicas de aplicação
+                </label>
+                <input
+                  id="applyTips"
+                  className="admin-input"
+                  type="text"
+                  name="applyTips"
+                  placeholder="Ex.: Controle as lapelas antes de girar"
+                  value={videoData.applyTips}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <button
+                className="admin-submit-btn"
+                type="submit"
+                disabled={loading}
+              >
+                {loading ? "Cadastrando..." : "Cadastrar Vídeo"}
+              </button>
+            </form>
+          </section>
+
+          <section className="admin-list-card">
+            <h2 className="admin-card-title">Gerenciar Vídeos Cadastrados</h2>
+            {loadingVideos ? (
+              <p className="admin-status-text">Carregando vídeos...</p>
+            ) : videos.length === 0 ? (
+              <p className="admin-status-text">Nenhum vídeo cadastrado ainda.</p>
+            ) : (
+              <div className="admin-video-list">
+                {videos.map((video) => (
+                  <article key={video._id} className="admin-video-item">
+                    <div className="admin-video-info">
+                      <span className="admin-video-title">{video.title}</span>
+                      {(video.category || video.level) && (
+                        <div className="admin-video-badges">
+                          {video.category && (
+                            <span className="admin-badge admin-badge--accent">
+                              {video.category}
+                            </span>
+                          )}
+                          {video.level && (
+                            <span className="admin-badge">
+                              Nível: {video.level}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-delete-btn"
+                      onClick={() => handleDeletar(video._id)}
+                      aria-label={`Deletar ${video.title}`}
+                    >
+                      <Trash size={18} />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       </div>
-      )}
-    </div>
+    </Layout>
   );
 }
