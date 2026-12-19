@@ -1,6 +1,9 @@
+import dns from "node:dns";
 import "dotenv/config";
 import app from "./src/app.js";
 import mongoose from "mongoose";
+
+dns.setServers(["8.8.8.8","8.8.4.4"]);
 
 const PORT = process.env.PORT || 3000;
 
