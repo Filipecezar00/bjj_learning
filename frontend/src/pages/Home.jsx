@@ -6,7 +6,8 @@ import { useNavigate } from "react-router-dom";
 import { DoorOpen } from "lucide-react";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
-import { getEmbedUrl } from "../utils/youtube.js"; 
+import { getEmbedUrl } from "../utils/youtube.js";
+import "./Home.css";
 
 export function Home() {
   const navigate = useNavigate();
@@ -148,213 +149,114 @@ export function Home() {
   }
   return (
     <Layout>
-      {recentVideos.length > 0 && (
-        <div
-          style={{
-            width: "100%",
-            marginBottom: "40px",
-            textAlign: "left",
-          }}
+      <div className="home-topbar">
+        <button
+          type="button"
+          className="home-logout-btn"
+          onClick={handlelogout}
         >
-          <h2
-            style={{ fontSize: "1.5rem", marginBottom: "15px", color: "#fff" }}
-          >
-            Continuar Treinando...
-          </h2>
-          <div
-            style={{
-              display: "flex",
-              overflowX: "auto",
-              gap: "20px",
-              paddingBottom: "15px",
-              scrollbarWidth: "thin",
-              WebkitOverflowScrolling: "touch",
-            }}
-          >
+          <DoorOpen size={18} />
+          Deslogar
+        </button>
+      </div>
+
+      {recentVideos.length > 0 && (
+        <section className="home-recent-section">
+          <h2 className="home-section-title">Continuar Treinando...</h2>
+          <div className="home-recent-track">
             {recentVideos.map((video) => (
               <div
                 key={video._id}
+                className="home-recent-card"
                 onClick={() => handleVideoSelect(video)}
-                style={{
-                  minWidth: "280px",
-                  cursor: "pointer",
-                  transition: "transform 0.2s",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.transform = "scale(1.02)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.transform = "scale(1)")
-                }
               >
                 <img
+                  className="home-recent-thumb"
                   src={`https://img.youtube.com/vi/${getEmbedUrl(video.url)
                     .split("/")
                     .pop()}/mqdefault.jpg`}
                   alt={video.title}
-                  style={{
-                    width: "100%",
-                    borderRadius: "12px",
-                    marginBottom: "8px",
-                  }}
                 />
-                <h4 style={{ fontSize: "0.9rem", color: "#fff" }}>
-                  {video.title}
-                </h4>
+                <h4 className="home-recent-title">{video.title}</h4>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          alignItems: "flex-end",
-          flexWrap: "wrap",
-          flexDirection: "row",
-        }}
-      >
-        <DoorOpen
-          onClick={handlelogout}
-          style={{ cursor: "pointer" }}
-        ></DoorOpen>
-        - Deslogar
-      </div>
-      <div
-        style={{
-          padding: "40px",
-          borderRadius: "12px",
-          textAlign: "center",
-          marginBottom: "40px",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          flexDirection: "column",
-          flexWrap: "wrap",
-        }}
-      >
-        <h1
-          style={{
-            fontFamily: "math",
-            marginBottom: "30px",
-            textAlign: "left",
-            fontSize: "2rem",
-          }}
-        >
-          Estudos de Jiu-jitsu
-        </h1>
-        <div
-          style={{
-            margin: "10px",
-            padding: "10px",
-          }}
-        >
+
+      <section className="home-main-panel">
+        <header className="home-header">
+          <h1 className="home-title">Estudos de Jiu-jitsu</h1>
           <nav>
             {user?.role === "admin" && (
               <button
-                style={{
-                  backgroundColor: "#d32f2f",
-                  color: "white",
-                  padding: "10px 20px",
-                  borderRadius: "8px",
-                  cursor: "pointer",
-                  fontWeight: "bold",
-                  marginBottom: "10px",
-                  gap: "1em",
-                }}
+                type="button"
+                className="home-admin-btn"
                 onClick={() => navigate("/admin")}
               >
                 Painel Admin
               </button>
             )}
-          </nav>{" "}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              flexWrap: "wrap",
-              gap: "10px",
-              minWidth: "200px",
-            }}
-          >
-            {Categories.map((cat) => (
-              <CategoryCard
-                key={cat}
-                name={cat}
-                active={selectedCategory === cat}
-                onClick={() => setSelectedCategory(cat)}
-              ></CategoryCard>
-            ))}
-          </div>
-          <div
-            style={{
-              margin: "0px",
-              padding: "30px",
-              display: "flex",
-              alignItems: "center",
-              flexDirection: "column",
-            }}
-          >
-            {selectedCategory && (
-              <div>
-                <h2 style={{ textAlign: "left", marginBottom: "20px" }}>
-                  Técnicas de {selectedCategory}
-                </h2>
+          </nav>
+        </header>
 
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))",
-                    gap: "20px",
-                  }}
-                >
-                  {videos
-                    .filter((v) => v.category === selectedCategory)
-                    .map((video) => (
-                      <div key={video._id} style={{ textAlign: "left" }}>
-                        <div
-                          style={{
-                            borderRadius: "12px",
-                            overflow: "hidden",
-                            backgroundColor: "#000",
-                          }}
+        <div className="home-categories">
+          {Categories.map((cat) => (
+            <CategoryCard
+              key={cat}
+              name={cat}
+              active={selectedCategory === cat}
+              onClick={() => setSelectedCategory(cat)}
+            ></CategoryCard>
+          ))}
+        </div>
+
+        <div className="home-videos-section">
+          {selectedCategory && (
+            <div>
+              <h2 className="home-section-title">
+                Técnicas de {selectedCategory}
+              </h2>
+
+              <div className="home-videos-grid">
+                {videos
+                  .filter((v) => v.category === selectedCategory)
+                  .map((video) => (
+                    <article key={video._id} className="home-video-card">
+                      <div className="home-video-embed">
+                        <iframe
+                          src={getEmbedUrl(video.url)}
+                          title={video.title}
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        ></iframe>
+                      </div>
+                      <h3 className="home-video-title">{video.title}</h3>
+
+                      <div className="home-video-actions">
+                        <button
+                          type="button"
+                          className="home-btn-primary"
+                          onClick={() => handleVideoSelect(video)}
                         >
-                          <iframe
-                            width="100%"
-                            height="400"
-                            src={getEmbedUrl(video.url)}
-                            title={video.title}
-                            frameBorder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          ></iframe>
-                        </div>
-                        <h3 style={{ marginTop: "10px", fontSize: "1.1rem" }}>
-                          {video.title}
-                        </h3>
-                        <p style={{ color: "#666", fontSize: "0.9rem" }}></p>
-
-                        <button onClick={() => handleVideoSelect(video)}>
                           Estudar Video com Treinador
                         </button>
 
                         <button
+                          type="button"
+                          className="home-btn-secondary"
                           onClick={() => navigate("/favorites")}
-                          style={{
-                            margin: "5px",
-                          }}
                         >
                           Videos Favoritados
                         </button>
                       </div>
-                    ))}
-                </div>
+                    </article>
+                  ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
-      </div>
+      </section>
     </Layout>
   );
 }

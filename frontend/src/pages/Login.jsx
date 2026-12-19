@@ -64,8 +64,8 @@ export function Login() {
       {error}  
       </p>
       }
-      <form onSubmit={handleSubmit} className="error-msg">
-        <h2 style={{ color: "#ffffff" }}>
+      <form onSubmit={handleSubmit} className="login-form">
+        <h2>
           {mode === "login"
             ? "Bem vindo"
             : mode === "signup"
@@ -89,7 +89,7 @@ export function Login() {
           className="inputs"
           required
         />
-        <div className="password-field" style={{ position: "relative" }}>
+        <div className="password-field">
           {mode !== "forgot" && (
             <input
               type={showPassword ? "text" : "password"}
@@ -101,19 +101,14 @@ export function Login() {
             />
           )}
           {mode !== "forgot" && (
-            <span
+            <button
+              type="button"
+              className="password-toggle"
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
               onClick={() => setShowPassword(!showPassword)}
-              style={{
-                position: "absolute",
-                right: "20px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                cursor: "pointer",
-                color: "#ffffff",
-              }}
             >
-              {showPassword ? <Eye /> : <EyeOff />}
-            </span>
+              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+            </button>
           )}
         </div>
 
@@ -128,38 +123,17 @@ export function Login() {
         <div className="auth-links">
           {mode === "login" ? (
             <>
-              <p
-                onClick={() => setMode("signup")}
-                style={{ cursor: "pointer", color: "#ffffff" }}
-              >
+              <p onClick={() => setMode("signup")}>
                 Não Possui conta? <span>Crie Cadastro</span>
               </p>
-              <div
-                style={{
-                  width: "100%",
-                  textAlign: "left",
-                  marginTop: "-10px",
-                }}
-              >
-                <Link
-                  to="/forgot-password"
-                  style={{
-                    fontSize: "12px",
-                    color: "#ccc",
-                    textDecoration: "none",
-                    fontWeight: "bolder",
-                  }}
-                  className="forgot-password-link"
-                >
+              <div className="forgot-password-wrapper">
+                <Link to="/forgot-password" className="forgot-password-link">
                   Esqueceu sua Senha?
                 </Link>
               </div>
             </>
           ) : (
-            <p
-              onClick={() => setMode("login")}
-              style={{ cursor: "pointer", color: "#ffffff" }}
-            >
+            <p onClick={() => setMode("login")}>
               Voltar para o <span>Login</span>
             </p>
           )}
