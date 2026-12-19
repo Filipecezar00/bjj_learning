@@ -36,6 +36,13 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/auth",authRoutes);
 app.use("/api/videos",videoRoutes)
 
+app.get("/api/health",(req,res)=>{
+    res.status(200).json({
+        status:"ok",
+        timestamp: new Date().toISOString(),
+    })
+})
+
 app.use(errorMiddleware);
 
 export default app;
