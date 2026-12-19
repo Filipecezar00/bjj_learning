@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ChatMessage from "../components/ChatMessage";
-import { Heart } from "lucide-react";
+import { ArrowLeft, Heart } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
-import {getEmbedUrl} from "../../src/utils/youtube.js"
-import { useState } from "react";
+import { getEmbedUrl } from "../../src/utils/youtube.js";
+import "./VideoPage.css";
 
 export default function VideoPage({
   video,
@@ -74,73 +74,144 @@ export default function VideoPage({
     registrarHistorico();
   }, [video?._id]);
 
+  const handleChatSubmit = (e) => {
+    e.preventDefault();
+    if (!loading && question.trim()) {
+      onAsk();
+    }
+  };
+
   return (
-    <div
-      style={{
-        padding: "24px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-      }}
-    >
-      <h1>{video.title}</h1>
-      {video.url && (
-        <iframe
-          width="560"
-          height="315"
-          src={getEmbedUrl(video.url)}
-          title="Youtube video player"
-          frameBorder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          style={{ borderRadius: "8px", margin: "20px 0" }}
-        ></iframe>
-      )}
-      Favoritar Vídeo
-      <Heart
-        onClick={() => handleFavorite}
-        size={24}
-        fill={isFavorite ? "red" : "none"}
-        color={isFavorite ? "red" : "white"}
-        style={{ cursor: "pointer", transition: "0.3s" }}
-      ></Heart>{" "}
-      <h3>Chat bot treinador</h3>
-      <input
-        type="text"
-        value={question}
-        onChange={(e) => setQuestion(e.target.value)}
-        placeholder="Digite sua Dúvida"
-        style={{ width: "300px", height: "150px" }}
-      />
-      <button onClick={onAsk} disabled={loading || !question.trim()}>
-        {loading ? "Pensando" : "Perguntar"}
-      </button>
-      <div style={{ marginTop: "20px" }}>
-        {chatHistory &&
-          chatHistory.map((msg, index) => (
-            <div key={msg._id || index}>
-              <ChatMessage
-                type={msg.role === "user" ? "user" : "bot"}
-                text={
-                  msg.content ||
-                  `Erro: Sem conteúdo. Categoria: ${msg.category}`
-                }
-              />
-            </div>
-          ))}
+    <div className="video-page">
+      <div className="video-page-topbar">
+        <button type="button" className="video-back-btn" onClick={onBack}>
+          <ArrowLeft size={18} />
+          Voltar para as Categorias
+        </button>
 
-        {loading && (
-          <p style={{ fontStyle: "normal", color: "#ffff" }}>
-            Treinador Preparando Resposta.....
-          </p>
-        )}
-
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <div ref={chatEndRef} />
+        <button
+          type="button"
+          className={`video-fav-btn ${isFavorite ? "is-favorite" : ""}`}
+          onClick={handleFavorite}
+          disabled={isFavoriting}
+          aria-pressed={isFavorite}
+        >
+          <Heart
+            size={18}
+            fill={isFavorite ? "var(--accent-primary)" : "none"}
+            color={isFavorite ? "var(--accent-primary)" : "currentColor"}
+          />
+          {isFavorite ? "Favoritado" : "Favoritar Vídeo"}
+        </button>
       </div>
-      <button onClick={onBack} style={{ marginTop: "20px" }}>
-        Voltar para as Categorias
-      </button>
+
+      <header className="video-page-header">
+        <h1 className="video-page-title">{video.title}</h1>
+        {(video.category || video.level) && (
+          <div className="video-badges">
+            {video.category && (
+              <span className="video-badge video-badge--accent">
+                {video.category}
+              </span>
+            )}
+            {video.level && (
+              <span className="video-badge">Nível: {video.level}</span>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="video-study-grid">
+        <div className="video-main-column">
+          {video.url && (
+            <div className="video-player-wrapper">
+              <iframe
+                src={getEmbedUrl(video.url)}
+                title={video.title || "Youtube video player"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            </div>
+          )}
+
+          {(video.summary || video.applyTips) && (
+            <section className="video-notes-card">
+              {video.summary && (
+                <div className="video-notes-block">
+                  <h4>Resumo Técnico</h4>
+                  <p>{video.summary}</p>
+                </div>
+              )}
+              {video.applyTips && (
+                <div className="video-notes-block">
+                  <h4>Dicas de Aplicação</h4>
+                  <p>{video.applyTips}</p>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+
+        <aside className="video-chat-panel">
+          <div className="video-chat-header">
+            <h3>Chat Bot Treinador</h3>
+            <span>Tire dúvidas técnicas sobre esta posição</span>
+          </div>
+
+          <div className="video-chat-messages">
+            {(!chatHistory || chatHistory.length === 0) && !loading && (
+              <p className="video-chat-empty">
+                Envie sua dúvida abaixo para conversar com o treinador sobre
+                esta técnica.
+              </p>
+            )}
+
+            {chatHistory &&
+              chatHistory.map((msg, index) => (
+                <div key={msg._id || index}>
+                  <ChatMessage
+                    type={msg.role === "user" ? "user" : "bot"}
+                    text={
+                      msg.content ||
+                      `Erro: Sem conteúdo. Categoria: ${msg.category}`
+                    }
+                  />
+                </div>
+              ))}
+
+            {loading && (
+              <p className="video-chat-status">
+                Treinador preparando resposta...
+              </p>
+            )}
+
+            {error && <p className="video-chat-error">{error}</p>}
+            <div ref={chatEndRef} />
+          </div>
+
+          <form className="video-chat-form" onSubmit={handleChatSubmit}>
+            <textarea
+              className="video-chat-input"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  if (!loading && question.trim()) onAsk();
+                }
+              }}
+              placeholder="Digite sua dúvida sobre a posição..."
+            />
+            <button
+              type="submit"
+              className="video-chat-submit"
+              disabled={loading || !question.trim()}
+            >
+              {loading ? "Pensando..." : "Perguntar"}
+            </button>
+          </form>
+        </aside>
+      </div>
     </div>
   );
 }
