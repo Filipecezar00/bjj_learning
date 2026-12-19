@@ -283,7 +283,7 @@ export function Home() {
                 key={cat}
                 name={cat}
                 active={selectedCategory === cat}
-                onclick={() => setSelectedCategory(cat)}
+                onClick={() => setSelectedCategory(cat)}
               ></CategoryCard>
             ))}
           </div>
