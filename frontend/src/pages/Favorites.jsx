@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, BookMarked } from "lucide-react";
 import toast from "react-hot-toast";
 import { getEmbedUrl } from "../utils/youtube";
+import "./Favorites.css";
 
 export function Favorites() {
   const [favoriteVideos, setFavoriteVideos] = useState([]);
@@ -24,59 +25,70 @@ export function Favorites() {
 
   return (
     <Layout>
-      <div style={{ padding: "40px" }}>
-        <button
-          onClick={() => navigate("/home")}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            cursor: "pointer",
-            background: "none",
-            border: "none",
-            color: "white",
-            marginBottom: "20px",
-          }}
-        >
-          <ArrowLeft size={20} /> Voltar para o Início
-        </button>
-        <h1
-          style={{
-            color: "white",
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-          }}
-        >
-          <BookMarked color="#ffd700" />
-          Meus Estudos
-        </h1>
-        {favoriteVideos.length === 0 ? (
-          <p style={{ color: "#aaa", marginTop: "20px" }}>
-            Você ainda não favoritou nenhum video
-          </p>
-        ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))",
-              gap: "20px",
-              marginTop: "30px",
-            }}
+      <div className="favorites-page">
+        <div className="favorites-topbar">
+          <button
+            type="button"
+            className="favorites-back-btn"
+            onClick={() => navigate("/home")}
           >
+            <ArrowLeft size={18} />
+            Voltar para o Início
+          </button>
+        </div>
+
+        <header className="favorites-header">
+          <h1 className="favorites-title">
+            <BookMarked color="var(--accent-gold)" />
+            Meus Estudos
+          </h1>
+          {favoriteVideos.length > 0 && (
+            <span className="favorites-count">
+              {favoriteVideos.length}{" "}
+              {favoriteVideos.length === 1 ? "vídeo" : "vídeos"}
+            </span>
+          )}
+        </header>
+
+        {favoriteVideos.length === 0 ? (
+          <div className="favorites-empty">
+            <p>Você ainda não favoritou nenhum vídeo.</p>
+            <button
+              type="button"
+              className="favorites-explore-btn"
+              onClick={() => navigate("/home")}
+            >
+              Explorar Vídeos
+            </button>
+          </div>
+        ) : (
+          <div className="favorites-grid">
             {favoriteVideos.map((video) => (
-              <div key={video._id} className="video-card">
-                <h3>{video.title}</h3>
-                <iframe
-                  width="100%"
-                  height="400"
-                  src={getEmbedUrl(video.url)}
-                  title={video.title}
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
+              <article key={video._id} className="favorites-card">
+                <div className="favorites-embed">
+                  <iframe
+                    src={getEmbedUrl(video.url)}
+                    title={video.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+                <h3 className="favorites-card-title">{video.title}</h3>
+                {(video.category || video.level) && (
+                  <div className="favorites-badges">
+                    {video.category && (
+                      <span className="favorites-badge favorites-badge--accent">
+                        {video.category}
+                      </span>
+                    )}
+                    {video.level && (
+                      <span className="favorites-badge">
+                        Nível: {video.level}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </article>
             ))}
           </div>
         )}
