@@ -1,34 +1,28 @@
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
-  /* Superfícies (Dark Mode / Tatame) */
   --bg-primary: #0d0f12;
   --bg-surface: #151820;
   --bg-elevated: #1e222d;
   --border-subtle: #2a2f3d;
   --border-strong: #3b4254;
 
-  /* Tipografia e Contraste */
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
 
-  /* Identidade Marcial (Faixa Preta & Ponta Vermelha) */
   --accent-primary: #d32f2f;
   --accent-primary-hover: #b71c1c;
   --accent-soft: rgba(211, 47, 47, 0.15);
   --accent-gold: #d4af37;
 
-  /* Níveis / Faixas */
   --belt-beginner: #38bdf8;
   --belt-intermediate: #a855f7;
   --belt-advanced: #ef4444;
 
-  /* Feedback */
   --color-success: #22c55e;
   --color-error: #ef4444;
 
-  /* Fontes e Raios */
   --font-display: "Cinzel", serif;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --radius-sm: 6px;
@@ -133,7 +127,6 @@ textarea::placeholder {
   color: var(--text-muted);
 }
 
-/* Scrollbar discreta para listas horizontais e chat */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
