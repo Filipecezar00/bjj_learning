@@ -43,7 +43,7 @@ export function Home() {
   useEffect(() => {
     async function fetchVideosAndCategories() {
       try {
-        const response = await api.get("/users");
+        const response = await api.get("/videos");
         setVideos(response.data);
 
         const uniqueCategories = [
