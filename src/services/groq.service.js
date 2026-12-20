@@ -16,10 +16,11 @@ export async function askGroq(messages){
 
     try{
      const completion = await groqClient.chat.completions.create({
-     model:"llama-3.1-8b-instant", 
+     model:"openai/gpt-oss-20b", 
      messages:messages,
      temperature:0.3,
-     max_completion_tokens:300 
+     max_completion_tokens:1024,
+     reasoning_effort:"low" 
      });    
     return completion.choices[0].message.content; 
     }catch(error){
