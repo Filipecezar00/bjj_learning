@@ -1,8 +1,15 @@
-import { jest } from "@jest/globals";
+import { expect, jest } from "@jest/globals";
+
+const askGroqMock = jest.fn().mockResolvedValue({
+  content:"Resposta mockada da IA",
+  model:"openai/gpt-oss-20b",
+  usage:{promptTokens:10,completionTokens:20,totalTokens:30},
+})
 
 await jest.unstable_mockModule("../src/services/groq.service.js", () => ({
-  askGroq: jest.fn().mockResolvedValue("Resposta mockada da IA"),
+  askGroq: askGroqMock,
 }));
+
 
 const request = (await import("supertest")).default;
 const mongoose = (await import("mongoose")).default;
@@ -10,6 +17,7 @@ const jwt = (await import("jsonwebtoken")).default;
 const app = (await import("../src/app.js")).default;
 const User = (await import("../src/models/User.js")).default;
 const Memory = (await import("../src/models/Memory.js")).default;
+const LlmLog = (await import("../src/models/LlmLog.js")).default;
 
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGO_URI_TEST);
@@ -22,6 +30,7 @@ afterAll(async () => {
 afterEach(async () => {
   await User.deleteMany({});
   await Memory.deleteMany({});
+  await LlmLog.deleteMany({});
 });
 
 describe("Chat Controller", () => {
@@ -83,5 +92,22 @@ describe("Chat Controller", () => {
 
     expect(res.statusCode).toEqual(200);
     expect(res.body.length).toBe(2);
+  });
+
+  it("Deve montar prompt com system + user e não usar prompt do frontend",async()=>{
+    askGroqMock.mockClear();
+    await request(app)
+    .post("/api/chat")
+    .set("Authorization",`Bearer ${token}`)
+    .send({message:"Como fazer a guarda fechada?",category:"Guarda"});
+
+    expect(askGroqMock).toHaveBeenCalledTimes(1);
+    const messages = askGroqMock.mock.calls[0][0];
+
+    expect(messages[0].role).toBe("system");
+    expect(messages[1].role).toBe("system");
+    const last = messages[messages.length -1];
+    expect(last.role).toBe("user");
+    expect(last.content).toBe("Como fazer a guarda fechada?");
   });
 });
