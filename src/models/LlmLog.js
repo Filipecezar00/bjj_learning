@@ -13,7 +13,7 @@ const LlmLogSchema = new mongoose.Schema({
     success:{type:Boolean,default:true},
     errorMessage:String,
 },
-{timestamp:true},
+{timestamps:true},
 )
 
 export default mongoose.model("LlmLog",LlmLogSchema);
