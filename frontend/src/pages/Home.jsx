@@ -71,21 +71,11 @@ export function Home() {
     if (!selectedVideo || !question.trim()) return;
     const categoria = selectedVideo.category || selectedCategory;
     setLoading(true);
-
-    const contextoPrompt = `
-      Você é um mestre de Jiu-jitsu faixa Preta especializado em ${categoria},
-      O aluno está assistindo ao vídeo : "${selectedVideo.title}".
-      Resumo da técnica: ${selectedVideo.summary || "não informado"}.
-
-      Responda á duvida do aluno de forma técnica, motivadora e focada com detalhes extremos dessa categoria
-      Dúvida do aluno: ${question}
-    `;
-
     try {
       const response = await api.post("/chat", {
-        message: contextoPrompt,
+        message: question,
         category: categoria,
-        videoUrl: selectedVideo,
+        videoId: selectedVideo._id,
       });
 
       const data = response.data;
@@ -104,7 +94,6 @@ export function Home() {
         };
 
         setChatHistory((prev) => [...prev, userMsg, aiMsg]);
-        setResposta(data.answer);
       }
       setQuestion("");
     } catch (error) {
