@@ -7,7 +7,7 @@ let groqClient = null;
 export async function askGroq(messages){
     if(!process.env.GROQ_API_KEY){
         console.error("A chave da API não foi encontrada");
-        throw new AppError("Configuração de IA não encontrada",404) 
+        throw new AppError("Configuração de IA não encontrada",500) 
     }
 
     if(!groqClient){
@@ -27,6 +27,5 @@ export async function askGroq(messages){
      console.error("Erro na API do Groq:",error.message);
      throw new AppError("A IA está indisponível no momento. já voltamos",503)
     }
- 
 };
 
