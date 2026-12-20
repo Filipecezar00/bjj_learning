@@ -1,3 +1,5 @@
+import AppHeader from "./AppHeader";
+
 export default function Layout({children}){
     return(
         <div style={{
@@ -7,6 +9,7 @@ export default function Layout({children}){
         boxSizing:"border-box",
         minHeight:"100vh"
         }}>
+           <AppHeader />
            <main>
             {children} 
            </main> 

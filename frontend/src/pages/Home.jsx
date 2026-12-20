@@ -3,7 +3,6 @@ import CategoryCard from "../components/CategoryCard";
 import VideoPage from "./VideoPage";
 import Layout from "../components/Layout";
 import { useNavigate } from "react-router-dom";
-import { DoorOpen } from "lucide-react";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
 import { getEmbedUrl } from "../utils/youtube.js";
@@ -22,7 +21,6 @@ export function Home() {
 
   const [chatHistory, setChatHistory] = useState([]);
   const [question, setQuestion] = useState("");
-  const [resposta, setResposta] = useState("");
   const [loading, setLoading] = useState(false);
   const [recentVideos, setRecentVideos] = useState([]);
 
@@ -103,52 +101,27 @@ export function Home() {
     }
   }
 
-  const handlelogout = () => {
-    let resposta = confirm("Tem certeza que deseja sair?");
-
-    if (resposta == true) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("userName");
-      localStorage.removeItem("refreshToken");
-      localStorage.removeItem("user");
-      delete api.defaults.headers.common["Authorization"];
-
-      navigate("/login", { replace: true });
-    } else {
-      return;
-    }
-  };
   if (selectedVideo) {
     const historicoFiltrado = chatHistory.filter(
       (msg) => msg.category === (selectedVideo.category || selectedCategory),
     );
 
     return (
-      <VideoPage
-        video={selectedVideo}
-        question={question}
-        setQuestion={setQuestion}
-        chatHistory={historicoFiltrado}
-        onBack={() => setSelectedVideo(null)}
-        onAsk={() => enviarPergunta()}
-        loading={loading}
-        resposta={resposta}
-      ></VideoPage>
+      <Layout>
+        <VideoPage
+          video={selectedVideo}
+          question={question}
+          setQuestion={setQuestion}
+          chatHistory={historicoFiltrado}
+          onBack={() => setSelectedVideo(null)}
+          onAsk={() => enviarPergunta()}
+          loading={loading}
+        ></VideoPage>
+      </Layout>
     );
   }
   return (
     <Layout>
-      <div className="home-topbar">
-        <button
-          type="button"
-          className="home-logout-btn"
-          onClick={handlelogout}
-        >
-          <DoorOpen size={18} />
-          Deslogar
-        </button>
-      </div>
-
       {recentVideos.length > 0 && (
         <section className="home-recent-section">
           <h2 className="home-section-title">Continuar Treinando...</h2>
@@ -175,7 +148,13 @@ export function Home() {
 
       <section className="home-main-panel">
         <header className="home-header">
-          <h1 className="home-title">Estudos de Jiu-jitsu</h1>
+          <div className="home-heading">
+            <p className="home-eyebrow">Sua jornada no Jiu-Jitsu</p>
+            <h1 className="home-title">BJJ Learning</h1>
+            <p className="home-tagline">
+              Estude técnicas. Evolua no tatame.
+            </p>
+          </div>
           <nav>
             {user?.role === "admin" && (
               <button

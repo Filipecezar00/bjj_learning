@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed": "node src/seeds/seed.js",
+    "seed:category-videos": "node src/seeds/addCategoryVideos.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\""
