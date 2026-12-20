@@ -1,4 +1,4 @@
-import LlmLog from "../models/LlmLog";
+import LlmLog from "../models/LlmLog.js";
 
 export async function logLlmCall({
     userId,
