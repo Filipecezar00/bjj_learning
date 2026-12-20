@@ -110,4 +110,30 @@ describe("Chat Controller", () => {
     expect(last.role).toBe("user");
     expect(last.content).toBe("Como fazer a guarda fechada?");
   });
+  it("Deve registrar LlmLog após chamada bem-sucedida",async()=>{
+    await request(app)
+    .post("/api/chat")
+    .set("Authorization",`Bearer ${token}`)
+    .send({message:"Teste de log",category:"Guarda"})
+
+    const logs = await LlmLog.find({userId});
+    expect(logs.length).toBe(1);
+    expect(logs[0].success).toBe(true);
+    expect(logs[0].model).toBe("openai/gpt-oss-20b");
+    expect(logs[0].latencyMs).toBeGreaterThanOrEqual(0);
+  });
+  it("Deve registrar falha no LlmLog quando a IA falhar",async()=>{
+    askGroqMock.mockRejectedValueOnce(new Error("Groq timeout"));
+
+    const res = await request(app)
+    .post("/api/chat")
+    .set("Authorization",`Bearer ${token}`)
+    .send({message: "Vai falhar",category:"Guarda"});
+
+    expect(res.statusCode).toBeGreaterThanOrEqual(500);
+
+    const logs = await LlmLog.find({userId,success:false});
+    expect(logs.length).toBe(1);
+    expect(logs[0].errorMessage).toBe("Groq timeout");
+  })
 });
