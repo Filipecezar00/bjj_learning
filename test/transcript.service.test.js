@@ -1,5 +1,17 @@
-import { extractYoutubeId } from "../src/services/transcript.service.js";
+import { jest } from "@jest/globals";
 import { AppError } from "../src/utils/AppError.js";
+
+const fetchTranscriptMock = jest.fn();
+
+await jest.unstable_mockModule("youtube-transcript-api-ts", () => ({
+  YoutubeTranscript: {
+    fetchTranscript: fetchTranscriptMock,
+  },
+}));
+
+const { extractYoutubeId, fetchTranscript } = await import(
+  "../src/services/transcript.service.js"
+);
 
 describe("extractYoutubeId", () => {
   it.each([
@@ -14,14 +26,48 @@ describe("extractYoutubeId", () => {
     expect(extractYoutubeId(input)).toBe(expected);
   });
 
-  it("lança AppError 400 para entrada inválida", () => {
+  it("lança AppError 400 para entradas inválidas", () => {
     expect(() => extractYoutubeId("")).toThrow(AppError);
     expect(() => extractYoutubeId("https://vimeo.com/123456")).toThrow(AppError);
     expect(() => extractYoutubeId("abc123")).toThrow(AppError);
+  });
+});
+
+describe("fetchTranscript", () => {
+  beforeEach(() => {
+    fetchTranscriptMock.mockReset();
+  });
+
+  it("normaliza segmentos retornados pela lib", async () => {
+    fetchTranscriptMock.mockResolvedValue([
+      { text: "Olá pessoal", offset: 0.5, duration: 2.1, lang: "pt" },
+      { text: "guarda fechada", offset: 2.6, duration: 1.5, lang: "pt" },
+    ]);
+
+    const result = await fetchTranscript("dQw4w9WgXcQ");
+    expect(fetchTranscriptMock).toHaveBeenCalledWith("dQw4w9WgXcQ", {
+      lang: "pt",
+      format: "object",
+    });
+    expect(result).toEqual([
+      { text: "Olá pessoal", offset: 0.5, duration: 2.1 },
+      { text: "guarda fechada", offset: 2.6, duration: 1.5 },
+    ]);
+  });
+
+  it("converte erro da lib em AppError 422", async () => {
+    fetchTranscriptMock.mockRejectedValue(new Error("Transcript is disabled"));
+
+    await expect(fetchTranscript("dQw4w9WgXcQ")).rejects.toThrow(AppError);
     try {
-      extractYoutubeId("abc123");
+      await fetchTranscript("dQw4w9WgXcQ");
     } catch (err) {
-      expect(err.statusCode).toBe(400);
+      expect(err.statusCode).toBe(422);
     }
+  });
+
+  it("lança AppError 400 para ID inválido sem chamar a lib", async () => {
+    await expect(fetchTranscript("invalido")).rejects.toThrow(AppError);
+    expect(fetchTranscriptMock).not.toHaveBeenCalled();
   });
 });
