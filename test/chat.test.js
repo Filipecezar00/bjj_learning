@@ -43,7 +43,10 @@ describe("Chat Controller", () => {
       password: "senha_fake_123",
     });
     userId = user._id;
-    token = jwt.sign({ id: user._id }, process.env.ACCESS_TOKEN_SECRET);
+    token = jwt.sign(
+      { id: user._id, tokenVersion: user.tokenVersion },
+      process.env.ACCESS_TOKEN_SECRET,
+    );
   });
 
   it("Deve responder a mensagem e salvar memória", async () => {

@@ -25,7 +25,10 @@ describe("Validação com Zod", () => {
       email: "validacao@teste.com",
       password: "hash_fake",
     });
-    token = jwt.sign({ id: user._id }, process.env.ACCESS_TOKEN_SECRET);
+    token = jwt.sign(
+      { id: user._id, tokenVersion: user.tokenVersion },
+      process.env.ACCESS_TOKEN_SECRET,
+    );
   });
 
   it("Login com e-mail inválido deve retornar 400", async () => {
@@ -44,7 +47,10 @@ describe("Validação com Zod", () => {
       password: "hash_fake",
       role: "admin",
     });
-    const adminToken = jwt.sign({ id: admin._id }, process.env.ACCESS_TOKEN_SECRET);
+    const adminToken = jwt.sign(
+      { id: admin._id, tokenVersion: admin.tokenVersion },
+      process.env.ACCESS_TOKEN_SECRET,
+    );
 
     const res = await request(app)
       .post("/api/videos")
@@ -73,5 +79,15 @@ describe("Validação com Zod", () => {
 
     expect(res.statusCode).toEqual(400);
     expect(res.body.error).toMatch(/mensagem/i);
+  });
+
+  it("Chat com videoId inválido deve retornar 400", async () => {
+    const res = await request(app)
+      .post("/api/chat")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ message: "Explique a técnica", videoId: "id-invalido" });
+
+    expect(res.statusCode).toEqual(400);
+    expect(res.body.error).toMatch(/vídeo/i);
   });
 });

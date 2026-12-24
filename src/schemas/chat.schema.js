@@ -7,5 +7,5 @@ export const chatSchema = z.object({
     .trim()
     .min(1, "É necessario digitar uma mensagem"),
   category: z.string().optional(),
-  video:mongoId.optional(),
+  videoId: mongoId.optional(),
 });

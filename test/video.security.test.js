@@ -46,7 +46,10 @@ describe("Segurança da Rota de Deletar Vídeo", () => {
       role: "user",
     });
 
-    const token = jwt.sign({ id: user._id }, process.env.ACCESS_TOKEN_SECRET);
+    const token = jwt.sign(
+      { id: user._id, tokenVersion: user.tokenVersion },
+      process.env.ACCESS_TOKEN_SECRET,
+    );
 
     const res = await request(app)
       .delete(`/api/videos/${videoId}`)
@@ -64,7 +67,10 @@ describe("Segurança da Rota de Deletar Vídeo", () => {
       role: "admin",
     });
 
-    const token = jwt.sign({ id: admin._id }, process.env.ACCESS_TOKEN_SECRET);
+    const token = jwt.sign(
+      { id: admin._id, tokenVersion: admin.tokenVersion },
+      process.env.ACCESS_TOKEN_SECRET,
+    );
 
     const res = await request(app)
       .delete(`/api/videos/${videoId}`)

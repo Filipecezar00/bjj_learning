@@ -25,6 +25,18 @@ const userSchema = new mongoose.Schema(
     refreshToken: {
       type: String,
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+    passwordResetTokenHash: {
+      type: String,
+      select: false,
+    },
+    passwordResetExpiresAt: {
+      type: Date,
+      select: false,
+    },
     role: {
       type: String,
       enum: ["user", "admin"],

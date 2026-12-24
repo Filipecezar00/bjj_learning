@@ -80,8 +80,6 @@ describe("embedBatch", () => {
       model: "text-embedding-3-small",
       usage: { prompt_tokens: 4, total_tokens: 4 },
     });
-
-   
     createMock.mockResolvedValueOnce({
       data: [
         { embedding: fakeVector, index: 0 },

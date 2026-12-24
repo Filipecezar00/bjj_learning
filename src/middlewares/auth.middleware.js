@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
+import User from "../models/User.js";
 import { AppError } from "../utils/AppError.js";
 
-export function authMiddleware(req, res, next) {
+export async function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
@@ -20,14 +21,21 @@ export function authMiddleware(req, res, next) {
     throw new AppError("Token malformatado: esquema inválido",401);
   }
 
-try{
-  const decoded = jwt.verify(token,process.env.ACCESS_TOKEN_SECRET);
-  req.user = decoded;
-  return next()
-}catch(error){
-    if(error.name==="TokenExpiredError"){
-      throw new AppError("Token expirado",401);
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+  } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      throw new AppError("Token expirado", 401);
     }
-    throw new AppError("Token inválido",401);
+    throw new AppError("Token inválido", 401);
   }
+
+  const user = await User.findById(decoded.id).select("tokenVersion");
+  if (!user || decoded.tokenVersion !== (user.tokenVersion ?? 0)) {
+    throw new AppError("Token inválido", 401);
+  }
+
+  req.user = decoded;
+  return next();
 }

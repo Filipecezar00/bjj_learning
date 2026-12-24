@@ -1,19 +1,39 @@
 import User from "../models/User.js";
 import bcrypt from "bcrypt";
+import { createHash, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { transport } from "../config/mailer.js";
 import { AppError } from "../utils/AppError.js";
 
+const passwordResetMessage =
+  "Se o e-mail estiver cadastrado, você receberá um link de recuperação.";
+
+const hashResetToken = (token) =>
+  createHash("sha256").update(token).digest("hex");
+
+const escapeHtml = (value) =>
+  String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
 
 const generateTokens = (user) => {
+  const tokenVersion = user.tokenVersion ?? 0;
   const accessToken = jwt.sign(
-    { id: user._id },
+    { id: user._id, tokenVersion },
     process.env.ACCESS_TOKEN_SECRET,
     { expiresIn: "24h" },
   );
 
   const refreshToken = jwt.sign(
-    { id: user._id },
+    { id: user._id, tokenVersion },
     process.env.REFRESH_TOKEN_SECRET,
     { expiresIn: "7d" },
   );
@@ -44,21 +64,36 @@ export async function refresh(req, res) {
   const { refreshToken } = req.body;
 
   if (!refreshToken) return res.status(401).json("Refresh Token não enviado");
-
   const user = await User.findOne({ refreshToken });
   if (!user) return res.status(403).json("Refresh Token inválido");
 
-  jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err) => {
-    if (err) return res.status(403).json("Refresh Token expirado");
+  let decoded;
+  try {
+    decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+  } catch (error) {
+    if (
+      error instanceof jwt.JsonWebTokenError ||
+      error instanceof jwt.TokenExpiredError
+    ) {
+      return res.status(403).json("Refresh Token inválido ou expirado");
+    }
+    throw error;
+  }
 
-    const newAccessToken = jwt.sign(
-      { id: user._id },
-      process.env.ACCESS_TOKEN_SECRET,
-      { expiresIn: "1d" },
-    );
+  if (
+    decoded.id !== String(user._id) ||
+    (decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)
+  ) {
+    return res.status(403).json("Refresh Token inválido");
+  }
 
-    res.json({ accessToken: newAccessToken });
-  });
+  const newAccessToken = jwt.sign(
+    { id: user._id, tokenVersion: user.tokenVersion ?? 0 },
+    process.env.ACCESS_TOKEN_SECRET,
+    { expiresIn: "1d" },
+  );
+
+  return res.json({ accessToken: newAccessToken });
 }
 
 export async function login(req, res) {
@@ -94,24 +129,29 @@ export async function login(req, res) {
 
 export const forgotPassword = async (req, res) => {
   const { email } = req.body;
-  try {
-    const user = await User.findOne({ email });
-    if (!user)
-      return res.status(404).json({ message: "Usuário não encontrado" });
+  const resetToken = randomBytes(32).toString("hex");
+  const user = await User.findOneAndUpdate(
+    { email },
+    {
+      $set: {
+        passwordResetTokenHash: hashResetToken(resetToken),
+        passwordResetExpiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
+    },
+    { returnDocument: "after" },
+  ).select("name email");
 
-    const resetToken = jwt.sign(
-      { id: user._id },
-      process.env.ACCESS_TOKEN_SECRET,
-      { expiresIn: "15m" },
-    );
+  if (user) {
     const resetUrl = `https://bjj-learning.vercel.app/reset-password/${resetToken}`;
+    const safeName = escapeHtml(user.name);
 
-    await transport.sendMail({
-      from: '"BJJ Learning" <noreply@bjjlearning.com>',
-      to: user.email,
-      subject: "Recuperação de Senha - BJJ Learning",
-      html: `<div style="font-family:sans-serif; color:#222;">
-      <h2>Olá, ${user.name}!</h2> 
+    transport
+      .sendMail({
+        from: '"BJJ Learning" <noreply@bjjlearning.com>',
+        to: user.email,
+        subject: "Recuperação de Senha - BJJ Learning",
+        html: `<div style="font-family:sans-serif; color:#222;">
+      <h2>Olá, ${safeName}!</h2>
       <p>Você solicitou a redefinição de sua senha no BJJ learning.</p> 
       <p>Clique no botão abaixo para escolher uma nova senha:</p>
       <a href="${resetUrl}" style="background:#d32f2f; color:white; padding:10px 20px; text-decoration:none; border-radius:5px;">Redefinir Senha</a>
@@ -120,37 +160,44 @@ export const forgotPassword = async (req, res) => {
       <small>Se você não solicitou isso, ignore este e-mail.</small> 
       </div>
       `,
-    });
-
-    res.status(200).json({ message: "E-mail enviado com sucesso!" });
-  } catch{
-    res.status(500).json({ message: "Erro ao Processar solicitação" });
+      })
+      .catch((error) => {
+        console.error("Erro ao enviar e-mail de redefinição de senha:", error);
+      });
   }
+
+  return res.status(200).json({ message: passwordResetMessage });
 };
 
 export const resetPassword = async (req, res) => {
   const { token } = req.params;
   const { password } = req.body;
 
-  try {
-    if (!password || password.length < 6) {
-      return res
-        .status(400)
-        .json({ message: "A senha Precisa deve ter pelo menos 6 caracteres" });
-    }
-
-    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    await User.findByIdAndUpdate(decoded.id, { password: hashedPassword });
-
-    res.status(200).json({ message: "Senha alterada com successo!" });
-  } catch (error) {
-    console.error("Erro no ResetPassword:", error);
-    const message =
-      error.name === "TokenExpiredError" ? "Link Expirado" : "Link inválido";
-    res.status(400).json({ message });
+  if (!/^[\da-f]{64}$/i.test(token)) {
+    return res.status(400).json({ message: "Link inválido ou expirado." });
   }
+
+  const hashedPassword = await bcrypt.hash(password, 10);
+  const user = await User.findOneAndUpdate(
+    {
+      passwordResetTokenHash: hashResetToken(token),
+      passwordResetExpiresAt: { $gt: new Date() },
+    },
+    {
+      $set: { password: hashedPassword },
+      $unset: {
+        passwordResetTokenHash: 1,
+        passwordResetExpiresAt: 1,
+        refreshToken: 1,
+      },
+      $inc: { tokenVersion: 1 },
+    },
+    { returnDocument: "after", runValidators: true },
+  );
+
+  if (!user) {
+    return res.status(400).json({ message: "Link inválido ou expirado." });
+  }
+
+  return res.status(200).json({ message: "Senha alterada com sucesso!" });
 };
