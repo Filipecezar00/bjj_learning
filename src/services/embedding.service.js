@@ -101,28 +101,5 @@ try{
 console.error("Erro ao gerar embeddings em lote:",error.message); 
 throw new AppError("Não foi possível processar os embeddings", 
     503
-); 
-}
-<<<<<<< HEAD
-=======
-
-}
-
-export async function embedBatch(texts,{batchSize=100}={}){
-if(!Array.isArray(texts) || texts.length === 0){
-    return {vectors:[],model:process.env.EMBEDDING_MODEL}
-}
-for(const item of texts){
-    if(typeof item !== "string" || !item.trim()){
-        throw new AppError("Item incompativel",400);
-    }
-}
-if(!process.env.OPENAI_API_KEY){
-    throw new AppError("Chave de conexão não localizada",500);
-}
-
-const client = new OpenAI({
-    apiKey:process.env.OPENAI_API_KEY
-})
->>>>>>> 6c50aa7 (corrige categorias de vídeos e atualiza descrições para consistência; adiciona dicas de aplicação por categoria)
+)}
 }
