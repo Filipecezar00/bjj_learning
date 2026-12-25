@@ -1,6 +1,6 @@
 import "dotenv/config"; 
 import OpenAI from "openai";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/AppError.js";
 
 const EMBEDDING_MODEL = "text-embedding-3-small"; 
 let client = null;
@@ -49,7 +49,7 @@ return{
 
 export async function embedBatch(texts,{batchSize = 100}={}){
 if(!Array.isArray(texts) || texts.length === 0){
-    return {vectors:[],model:process.env.EMBEDDING_MODEL,
+    return {vectors:[],model:EMBEDDING_MODEL,
         usage:{
             promptTokens:0,
             totalTokens:0
