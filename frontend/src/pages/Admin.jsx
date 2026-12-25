@@ -159,13 +159,13 @@ export function AdminDashboard() {
                     required
                   >
                     <option value="">Selecione...</option>
-                    <option value="Finalização">Finalização</option>
+                    <option value="Finalizações">Finalizações</option>
                     <option value="Passagem">Passagem</option>
                     <option value="Guarda">Guarda</option>
-                    <option value="Defesa">Defesa</option>
-                    <option value="Queda">Queda</option>
-                    <option value="Drill">Drill</option>
-                    <option value="Raspagem">Raspagem</option>
+                    <option value="Defesas">Defesas</option>
+                    <option value="Quedas">Quedas</option>
+                    <option value="Drills">Drills</option>
+                    <option value="Raspagens">Raspagens</option>
                   </select>
                 </div>
 
@@ -181,7 +181,7 @@ export function AdminDashboard() {
                     onChange={handleChange}
                   >
                     <option value="Iniciante">Iniciante</option>
-                    <option value="Intermediario">Intermediario</option>
+                    <option value="Intermediário">Intermediário</option>
                     <option value="Avançado">Avançado</option>
                   </select>
                 </div>

@@ -7,8 +7,8 @@ const videos = [
   {
     title: "Arm-lock da guarda aranha",
     url: "https://youtu.be/ptGUSziGkL4?si=U_4A31We4DRxCFh0",
-    category: "Finalização",
-    level: "Intermediario",
+    category: "Finalizações",
+    level: "Intermediário",
     description: "Como finalizar com arm-lock partindo da guarda aranha.",
     summary:
       "Ataque de chave de braço (arm-lock) aproveitando a pegada de mangas e o controle do bíceps na guarda aranha para quebrar a postura e criar ângulo de ataque.",
@@ -29,7 +29,7 @@ const videos = [
   {
     title: "Defesa do estrangulamento",
     url: "https://youtu.be/31aOSlMgPHk?si=_RREP6Puqv-CvUCJ",
-    category: "Defesa",
+    category: "Defesas",
     level: "Iniciante",
     description: "Defesa básica contra estrangulamentos.",
     summary:
@@ -40,7 +40,7 @@ const videos = [
   {
     title: "Double leg para iniciantes",
     url: "https://youtu.be/N5A82-b_lOI?si=iUJI4L3ZeD-fT-AR",
-    category: "Queda",
+    category: "Quedas",
     level: "Iniciante",
     description: "Entrada de Double Leg (baiana) para iniciantes.",
     summary:
@@ -51,7 +51,7 @@ const videos = [
   {
     title: "Drills para iniciantes",
     url: "https://youtu.be/pcgo4QnByVk?si=7bOxdltcVCLDf_nm",
-    category: "Drill",
+    category: "Drills",
     level: "Iniciante",
     description: "Drills essenciais para iniciantes no jiu-jitsu.",
     summary:
@@ -62,8 +62,8 @@ const videos = [
   {
     title: "Raspagem da Guarda Aranha",
     url: "https://youtu.be/GevMAUs3JDE?si=1IwLM9bWjG51O18y",
-    category: "Raspagem",
-    level: "Intermediario",
+    category: "Raspagens",
+    level: "Intermediário",
     description: "Técnica de raspagem partindo da guarda aranha.",
     summary:
       "Raspagem explorando a tensão nas mangas e o gancho no bíceps para desequilibrar a base do oponente e inverter a posição terminando por cima.",
