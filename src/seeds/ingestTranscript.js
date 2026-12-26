@@ -5,11 +5,11 @@ import Video from "../models/Videos.js";
 import { fetchTranscript } from "../services/transcript.service.js";
 import {chunkTranscript} from "../utils/chunker.js"
 import { embedBatch } from "../services/embedding.service.js"
-import {VideoChunckSchema} from "../models/VideoChunk.js"
+import VideoChunckSchema from "../models/VideoChunk.js"
 
 const regex = /^[0-9a-fA-F]{24}$/
 
-export async function validarVideoId(videoId){
+export function validarVideoId(videoId){
 if(typeof videoId !== "string" || !regex.test(videoId.trim())){
     throw new AppError("Video id não é válido",400)
 }
