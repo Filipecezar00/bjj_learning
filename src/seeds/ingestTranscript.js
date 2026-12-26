@@ -17,7 +17,7 @@ return videoId.trim();
 }
 
 export async function ingestTranscript(rawVideoId){
-
+const startedAt = Date.now(); 
 const videoId = validarVideoId(rawVideoId);
 const video = await Video.findById(videoId).lean()
 
@@ -56,14 +56,14 @@ source:"youtube_transcript"
 }));
 
 await VideoChunckSchema.deleteMany({videoId})
-await VideoChunckSchema.insertMany(texts)
+await VideoChunckSchema.insertMany(docs)
 
 return {
     "event":"ingest_transcript",
     "videoId":String(videoId),
     "chunks":docs.length,
     "totalTokens":usage.totalTokens,
-    "durationMs":durationMs,
+    "durationMs":Date.now() - startedAt,
     "success":true
  }
 }
@@ -71,6 +71,9 @@ const cliVideoId = process.argv[2];
 if(cliVideoId){
     const startedAt = Date.now(); 
     try{
+        if(!process.env.MONGO_URL){
+            throw new AppError("MONGO_URL não configurada",500);
+        }
         validarVideoId(cliVideoId);
         await mongoose.connect(process.env.MONGO_URL);
         const summary = await ingestTranscript(cliVideoId);
